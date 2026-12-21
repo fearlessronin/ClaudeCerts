@@ -12,13 +12,25 @@ Practice designing an agentic loop with tool integration, structured error handl
 4. Implement a programmatic hook that intercepts tool calls to enforce a business rule (e.g., blocking operations above a threshold amount), redirecting to an escalation workflow when triggered.
 5. Test with multi-concern messages (e.g., requests involving multiple issues) and verify the agent decomposes the request, handles each concern, and synthesizes a unified response.
 
+## Rules enforced in code
+
+These live in `tools.py` and `hooks.py`, not in prompts or descriptions:
+
+- **Verify first:** a refund needs a verified customer. `verify_customer` verifies on an exact email match only. A name never verifies; it returns a count of matches and no emails.
+- **Ownership:** a refund on an order that belongs to another customer is blocked with a `permission` error.
+- **Status:** a refund on an order that isn't delivered returns a `business` error and is not retried.
+- **Limit:** a refund over $100 is redirected to `escalate_to_human`, with a full handoff (reason, customer email, issue, root cause, amount, recommended action).
+
+Blocked calls never run the handler. The structured error goes back to Claude as a `tool_result` with `is_error: true`.
+
 ## Files
 
-- `tools.py`: tool schemas (step 1), structured errors (step 3), handlers
-- `agent.py`: the loop on `stop_reason` (step 2), plus retries for transient errors (step 3)
-- `hooks.py`: the refund-limit hook (step 4)
-- `test_tools.py`, `test_agent.py`: offline tests for all five steps (no API key needed)
-- `run.py`: runs the real API with a multi-concern message (step 5)
+- `tools.py`: tool schemas (step 1), structured errors, customer and order data, handlers
+- `hooks.py`: pre-tool guard for refunds: verification, ownership, and the limit (step 4)
+- `agent.py`: the loop on `stop_reason` (step 2), retries for transient errors (step 3), session state
+- `prompts.py`: the system prompt with escalation criteria and examples
+- `test_tools.py`, `test_agent.py`, `test_prompts.py`: offline tests (no API key needed), covering all five steps
+- `run.py`: live run against the API, with scenarios `owner`, `human`, `ambiguous`, and `multi` (step 5)
 
 ## Run
 
@@ -28,8 +40,13 @@ Offline tests:
 python -m pytest ex1-support-agent
 ```
 
-Live run (needs `.env` with `ANTHROPIC_API_KEY`):
+Live run (needs `.env` with `ANTHROPIC_API_KEY`). Pass a scenario name, or omit it for `multi`:
 
 ```
-python ex1-support-agent/run.py
+python ex1-support-agent/run.py owner       # Ana tries to refund Ben's order: must be blocked
+python ex1-support-agent/run.py human       # asks for a person: must escalate right away
+python ex1-support-agent/run.py ambiguous   # "Sam Ortiz" matches two customers: must ask for an email
+python ex1-support-agent/run.py multi       # several issues in one message
 ```
+
+Live output varies from run to run, because Claude decides which tools to call. The offline tests are the deterministic check.
