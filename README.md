@@ -1,2 +1,26 @@
 # ClaudeCerts
-repo for organizing and collecting claude cert stuff
+
+Repo for organizing and collecting Claude certification study work.
+
+Each cert has its own section below. Click a cert to expand or collapse it.
+
+<details open>
+<summary><strong>Claude Certified Architect – Foundations</strong> (current)</summary>
+
+Study workspace with exercises, notes, and project conventions.
+
+- [Project conventions](CLAUDE.md)
+- [Study notes (Tried / Broke / Exam rule)](NOTES.md)
+- Exercises:
+  - [ex1: Support agent](ex1-support-agent/README.md)
+  - [ex3: Extraction](ex3-extraction/README.md)
+  - [ex4: Research](ex4-research/README.md)
+
+</details>
+
+<details>
+<summary><strong>Other certs</strong> (add new certs here)</summary>
+
+No other certs yet. When you start one, copy the section above, rename it, and link its folder or notes.
+
+</details>
