@@ -28,11 +28,11 @@ from claude_agent_sdk import (
 )
 from pydantic import ValidationError
 
-from agents import CORPUS_SERVER_NAME, build_agents, coordinator_prompt
+from agents import build_agents, coordinator_prompt
 from report_check import check_report
 from schemas import SubagentResult
-from sdk_tools import READ_TOOL, SEARCH_TOOL, build_corpus_server
-from sources import Doc
+from sdk_tools import READ_TOOL, SEARCH_TOOL
+from sources import Doc, load_corpus
 
 TOPIC = "the impact of AI on creative industries"
 RUNS_DIR = Path(__file__).resolve().parent / "runs"
@@ -40,6 +40,14 @@ BUILTIN_TOOLS_OFF = ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "WebFetch"
 VALIDATED_SUBAGENTS = ("searcher", "analyst")
 EXPECTED_SUBAGENTS = ("searcher", "analyst", "synthesizer")
 MAX_OUTPUT_TOKENS = "8192"  # 4096 truncated some analyst JSON mid-list
+
+# Short finding field names the analyst has used instead of the schema's names.
+FINDING_ALIASES = {
+    "excerpt": "evidence_excerpt",
+    "url": "source_url",
+    "title": "source_title",
+    "date": "publication_date",
+}
 
 # Status words the model sometimes uses instead of ok | partial | failed.
 STATUS_SYNONYMS = {
@@ -61,6 +69,9 @@ class RunStats:
     cost_usd: float = 0.0
     subtype: str = ""
     unexpected_subagents: int = 0
+    rejected_findings: int = 0
+    repairs: int = 0
+    notes: list[str] = field(default_factory=list)
     report_problems: list[str] = field(default_factory=list)
 
 
@@ -76,23 +87,16 @@ class JsonlLog:
 
 def build_options(
     mode: str,
-    docs: list[Doc],
     sectors: tuple[str, ...],
     model: str,
     max_budget_usd: float,
     max_turns: int,
 ) -> ClaudeAgentOptions:
-    """Coordinator options.
-
-    The corpus server is declared at the top level so subagents can reference it by name. The
-    coordinator can see the same tools, so any corpus call it makes is logged as 'coordinator'
-    in tool_calls.jsonl and flagged in the report problems.
-    """
+    """Coordinator options. No MCP servers: the corpus server is started only by subagents."""
     return ClaudeAgentOptions(
         model=model,
         system_prompt=coordinator_prompt(mode, sectors),
         agents=build_agents(model),
-        mcp_servers={CORPUS_SERVER_NAME: build_corpus_server(docs)},
         allowed_tools=["Agent", SEARCH_TOOL, READ_TOOL],
         disallowed_tools=BUILTIN_TOOLS_OFF,
         wait_for_background_agents=True,
@@ -108,7 +112,6 @@ def build_options(
 
 async def run_research(
     mode: str,
-    docs: list[Doc],
     sectors: tuple[str, ...],
     model: str,
     max_budget_usd: float,
@@ -120,7 +123,8 @@ async def run_research(
     tool_log = JsonlLog(run_dir / "tool_calls.jsonl")
     results_log = JsonlLog(run_dir / "results.jsonl")
 
-    options = build_options(mode, docs, sectors, model, max_budget_usd, max_turns)
+    options = build_options(mode, sectors, model, max_budget_usd, max_turns)
+    corpus = load_corpus()
 
     stats = RunStats(mode=mode, model=model, sectors=" ".join(sectors))
     pending: dict[str, str] = {}  # Agent tool_use_id -> subagent_type, for matching results
@@ -135,7 +139,7 @@ async def run_research(
             _log_agent_calls(message, pending, subagent_ids, calls_log, stats, per_message)
             _log_subagent_tool_calls(message, subagent_ids, tool_calls, tool_log)
         elif isinstance(message, UserMessage):
-            _handle_results(message, pending, results_log, stats)
+            _handle_results(message, pending, results_log, stats, corpus)
             _log_subagent_tool_results(message, tool_calls, tool_log)
         elif isinstance(message, ResultMessage):
             report = message.result or ""
@@ -143,9 +147,15 @@ async def run_research(
             stats.subtype = message.subtype
 
     stats.wall_seconds = round(time.monotonic() - started, 1)
-    stats.report_problems = check_report(report)
+    corpus_urls = {d.url for d in corpus}
+    stats.report_problems = check_report(report, corpus_urls)
+    report = report + _run_notes(stats)
     if stats.subtype != "success":
         stats.report_problems.insert(0, f"run ended with subtype {stats.subtype!r}")
+    if mode == "sequential" and stats.max_calls_in_one_message > 1:
+        stats.report_problems.insert(
+            0, f"sequential mode sent {stats.max_calls_in_one_message} subagent calls in one message",
+        )
     if stats.unexpected_subagents:
         stats.report_problems.insert(
             0, f"{stats.unexpected_subagents} Agent call(s) used a subagent type outside the expected set",
@@ -232,7 +242,49 @@ def _log_subagent_tool_results(
             })
 
 
-def _handle_results(message: UserMessage, pending: dict[str, str], log: JsonlLog, stats: RunStats) -> None:
+def _run_notes(stats: RunStats) -> str:
+    """A section disclosing what was repaired or rejected, so a reader can see lost output."""
+    lines = [
+        "",
+        "## Run notes",
+        f"- Subagent outputs rejected by validation: {stats.validation_errors}.",
+        f"- Findings rejected (source not in corpus, or quote not in source text): {stats.rejected_findings}.",
+        f"- Output repairs applied (status, attempted_query): {stats.repairs}.",
+    ]
+    lines += [f"- {note}" for note in stats.notes]
+    return "\n".join(lines) + "\n"
+
+
+def verify_findings(result: SubagentResult, corpus: list[Doc]) -> tuple[SubagentResult, list[str]]:
+    """Keep only findings whose source is in the corpus and whose quote appears in that source.
+
+    Returns (result with the valid findings, list of rejection reasons). Rejected findings are
+    logged and disclosed in the run notes; they are never passed on as if they were verified.
+    """
+    by_url = {d.url: d for d in corpus}
+    kept, reasons = [], []
+    for finding in result.findings:
+        doc = by_url.get(finding.source_url)
+        if doc is None:
+            reasons.append(f"source_url not in corpus: {finding.source_url}")
+        elif _norm(finding.evidence_excerpt) not in _norm(doc.body):
+            reasons.append(f"evidence_excerpt not found in {finding.source_url}")
+        else:
+            kept.append(finding)
+    return result.model_copy(update={"findings": kept}), reasons
+
+
+def _norm(text: str) -> str:
+    return " ".join(text.split()).lower()
+
+
+def _handle_results(
+    message: UserMessage,
+    pending: dict[str, str],
+    log: JsonlLog,
+    stats: RunStats,
+    corpus: list[Doc],
+) -> None:
     if not isinstance(message.content, list):
         return
     for block in message.content:
@@ -247,14 +299,20 @@ def _handle_results(message: UserMessage, pending: dict[str, str], log: JsonlLog
         if result is None:
             stats.validation_errors += 1
             log.write({"type": "validation_error", "subagent": subagent, "error": error, "raw": text[:20000]})
-        else:
-            log.write({
-                "type": "subagent_result",
-                "subagent": subagent,
-                "raw": text[:20000],
-                "normalized": notes,
-                "result": result.model_dump(),
-            })
+            continue
+        stats.repairs += len(notes)
+        result, rejections = verify_findings(result, corpus)
+        for reason in rejections:
+            stats.rejected_findings += 1
+            log.write({"type": "finding_rejected", "subagent": subagent, "reason": reason})
+        log.write({
+            "type": "subagent_result",
+            "subagent": subagent,
+            "raw": text[:20000],
+            "normalized": notes,
+            "rejected": rejections,
+            "result": result.model_dump(),
+        })
 
 
 def parse_subagent_text(text: str) -> tuple[SubagentResult | None, str, list[str]]:
@@ -298,6 +356,20 @@ def normalize_result(obj: Any) -> tuple[Any, list[str]]:
     if "findings" not in obj:
         notes.append("findings missing -> []")
         obj = {**obj, "findings": []}
+    findings = obj.get("findings")
+    if isinstance(findings, list):
+        fixed = []
+        for finding in findings:
+            if isinstance(finding, dict):
+                renamed = {}
+                for short, full in FINDING_ALIASES.items():
+                    if full not in finding and short in finding:
+                        renamed[full] = finding[short]
+                        notes.append(f"finding field {short!r} -> {full!r}")
+                if renamed:
+                    finding = {**finding, **renamed}
+            fixed.append(finding)
+        obj = {**obj, "findings": fixed}
     error = obj.get("error")
     if isinstance(error, dict) and isinstance(error.get("attempted_query"), list):
         joined = "; ".join(str(q) for q in error["attempted_query"])

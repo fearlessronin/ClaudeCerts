@@ -6,12 +6,21 @@ calls it 'Task'; this code uses the real name.
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 from claude_agent_sdk import AgentDefinition
 
 from sdk_tools import READ_TOOL, SEARCH_TOOL
 
 ALL_SECTORS = ("visual art", "music", "writing", "film")
 CORPUS_SERVER_NAME = "corpus"
+# Each searcher and analyst starts its own copy of the corpus server over stdio. The config is plain
+# JSON, so the SDK can send it inside the agent definition; a live server object cannot be sent.
+CORPUS_SERVER_SCRIPT = Path(__file__).resolve().parent / "corpus_server.py"
+CORPUS_SERVER_CONFIG = {
+    CORPUS_SERVER_NAME: {"type": "stdio", "command": sys.executable, "args": [str(CORPUS_SERVER_SCRIPT)]},
+}
 DEFAULT_SECTORS = ("music", "film")  # cheap default run; --full covers ALL_SECTORS
 
 SUBAGENT_OUTPUT = (
@@ -33,7 +42,8 @@ SEARCHER_PROMPT = (
 
 ANALYST_PROMPT = (
     "You extract findings from source documents. Read every URL listed in your task with read_source. "
-    "Each claim must be backed by an exact excerpt from that source, and every statistic must keep its "
+    "Each finding must use exactly these field names: claim, evidence_excerpt, source_url, source_title, "
+    "publication_date. Each claim must be backed by an exact excerpt from that source, and every statistic must keep its "
     "exact value and the source's date. If a URL fails, record it in error and return partial or failed. "
     + SUBAGENT_OUTPUT
 )
@@ -44,7 +54,9 @@ SYNTHESIZER_PROMPT = (
     "'## Contested findings', '## Coverage gaps'. If no findings conflict, write 'None.' under Contested findings. "
     "Every bullet is a claim with its source: it ends with the full source URL, title, and publication date. "
     "Do not write bullets that only describe the report (for example, 'see Contested findings below'); "
-    "put comparisons inside a sourced bullet, citing both sources. Never write 'same as above' "
+    "put comparisons inside a sourced bullet, citing both sources. Do not state that a subtopic had "
+    "no findings or no conflicts in the body; say it only under Coverage gaps, with the search that came up empty. "
+    "Never write 'same as above' "
     "or point to another bullet's source; repeat the URL. If findings disagree on a value, do "
     "not pick one: put the conflict under Contested findings with every value, its source, and its date. "
     "Under Coverage gaps, name each sector that failed and say why, using the error data. If no sector "
@@ -69,7 +81,7 @@ def build_agents(model: str) -> dict[str, AgentDefinition]:
             description="Finds candidate sources for one research subtopic.",
             prompt=SEARCHER_PROMPT,
             tools=[SEARCH_TOOL],
-            mcpServers=[CORPUS_SERVER_NAME],
+            mcpServers=[CORPUS_SERVER_CONFIG],
             model=model,
             maxTurns=SEARCHER_MAX_TURNS,
             background=False,
@@ -78,7 +90,7 @@ def build_agents(model: str) -> dict[str, AgentDefinition]:
             description="Reads given source URLs and extracts findings with excerpts and dates.",
             prompt=ANALYST_PROMPT,
             tools=[READ_TOOL],
-            mcpServers=[CORPUS_SERVER_NAME],
+            mcpServers=[CORPUS_SERVER_CONFIG],
             model=model,
             maxTurns=ANALYST_MAX_TURNS,
             background=False,

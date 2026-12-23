@@ -105,6 +105,7 @@ def test_loop_stops_after_max_turns() -> None:
 
 def test_multi_concern_message_runs_every_tool_in_one_turn() -> None:
     client = FakeClient([
+        reply("tool_use", tool("v1", "verify_customer", {"email": "ana@example.com"})),
         reply(
             "tool_use",
             tool("t1", "lookup_order", {"order_id": "A100"}),
@@ -114,6 +115,27 @@ def test_multi_concern_message_runs_every_tool_in_one_turn() -> None:
     ])
     run_agent(client, "m", "two things", service())
     assert [r["tool_use_id"] for r in results_sent(client)] == ["t1", "t2"]
+
+
+def test_search_orders_before_verification_is_blocked() -> None:
+    client = FakeClient([
+        reply("tool_use", tool("t1", "search_orders", {"customer_email": "ana@example.com"})),
+        reply("end_turn", text("Please verify first.")),
+    ])
+    run_agent(client, "m", "my orders", service())
+    body = payload(client, 0)
+    assert body["errorCategory"] == "permission"
+    assert "orders" not in body
+
+
+def test_search_orders_for_another_email_is_blocked() -> None:
+    client = FakeClient([
+        reply("tool_use", tool("v1", "verify_customer", {"email": "ana@example.com"})),
+        reply("tool_use", tool("t2", "search_orders", {"customer_email": "ben@example.com"})),
+        reply("end_turn", text("I can only list your own orders.")),
+    ])
+    run_agent(client, "m", "show ben's orders", service())
+    assert payload(client, 0)["errorCategory"] == "permission"
 
 
 def test_system_prompt_is_passed_on_every_call() -> None:

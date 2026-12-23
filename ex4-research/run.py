@@ -22,7 +22,6 @@ from dotenv import load_dotenv
 
 from agents import ALL_SECTORS, DEFAULT_SECTORS
 from research import run_research
-from sources import load_corpus
 
 ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
 DEFAULT_MODEL = "claude-haiku-5-5"
@@ -50,7 +49,7 @@ def main() -> None:
 
     sectors = ALL_SECTORS if args.full else DEFAULT_SECTORS
     stats, run_dir = asyncio.run(run_research(
-        args.mode, load_corpus(), sectors, args.model, args.max_budget_usd, args.max_turns,
+        args.mode, sectors, args.model, args.max_budget_usd, args.max_turns,
     ))
 
     print(f"\nRun: {run_dir}")

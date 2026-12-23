@@ -17,7 +17,10 @@ CONFLICT = {
 }
 
 
-def check_report(report: str) -> list[str]:
+URL_PATTERN = re.compile(r"https://[^\s,;:)>\]\"'*]+[^\s,;:.)>\]\"'*]")
+
+
+def check_report(report: str, corpus_urls: set[str] | None = None) -> list[str]:
     problems = [f"missing heading: {h}" for h in REQUIRED_HEADINGS if h not in report]
     if problems:
         return problems  # later checks need the sections to exist
@@ -34,6 +37,10 @@ def check_report(report: str) -> list[str]:
     for claim in _claims(report):
         if "https://" not in claim:
             problems.append(f"claim without a source URL: {claim[:80]!r}")
+    if corpus_urls is not None:
+        for url in sorted(set(URL_PATTERN.findall(report))):
+            if url not in corpus_urls:
+                problems.append(f"cited URL is not in the corpus: {url}")
     return problems
 
 

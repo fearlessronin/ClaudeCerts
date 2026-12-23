@@ -1,6 +1,7 @@
 """Pre-tool hooks: code that runs before each tool call and can block, change, or redirect it.
 
 The rules here are enforced in code. A prompt instruction can be ignored; these checks cannot.
+Search checks: a customer's orders need a verified session, and only for the verified email.
 Refund checks run in this order:
   1. no verified customer -> block (permission)
   2. order belongs to someone else -> block (permission)
@@ -32,11 +33,38 @@ def make_refund_guard(service: OrderService) -> Hook:
     """Build the pre-tool hook for one service. Only issue_refund is guarded."""
 
     def guard(tool_name: str, tool_input: dict[str, Any], state: SessionState) -> HookDecision:
+        if tool_name == "search_orders":
+            return _check_search(tool_input, state)
         if tool_name != "issue_refund":
             return HookDecision(tool_name=tool_name, tool_input=tool_input)
         return _check_refund(tool_input, state, service)
 
     return guard
+
+
+def _check_search(tool_input: dict[str, Any], state: SessionState) -> HookDecision:
+    """Listing a customer's orders reveals account data, so it needs the same verification as a refund."""
+    if state.verified_email is None:
+        return _block(
+            "search_orders",
+            tool_input,
+            ToolError(
+                "permission",
+                False,
+                "Verify the customer first: call verify_customer with their email address, then retry.",
+            ),
+        )
+    if tool_input.get("customer_email") != state.verified_email:
+        return _block(
+            "search_orders",
+            tool_input,
+            ToolError(
+                "permission",
+                False,
+                "Orders can only be listed for the verified customer's own email address.",
+            ),
+        )
+    return HookDecision(tool_name="search_orders", tool_input=tool_input)
 
 
 def _check_refund(tool_input: dict[str, Any], state: SessionState, service: OrderService) -> HookDecision:

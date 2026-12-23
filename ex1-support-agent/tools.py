@@ -237,8 +237,9 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
     {
         "name": "search_orders",
         "description": (
-            "Find ALL orders for a customer by their email address. Use this when the customer gives an "
-            "email but no order ID, or asks about 'my orders' in general. Returns order IDs, statuses, and "
+            "Find ALL orders for a customer by their email address. Requires a verified customer "
+            "(verify_customer first), and only the verified email can be searched; the system enforces both. "
+            "Use this when the customer gives an email but no order ID, or asks about 'my orders' in general. Returns order IDs, statuses, and "
             "totals, not full details; use lookup_order for one specific order. Returns an empty list if "
             "the email has no orders."
         ),

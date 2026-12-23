@@ -73,3 +73,15 @@ def test_attempted_query_list_is_joined_and_logged() -> None:
     assert result is not None, error
     assert result.error is not None and result.error.attempted_query == "a; b"
     assert any("attempted_query" in n for n in notes)
+
+
+def test_analyst_short_field_names_are_mapped_and_logged() -> None:
+    short = (
+        '{"status": "ok", "findings": [{"claim": "c", "excerpt": "e", "url": "https://example.com/a", '
+        '"title": "t", "date": "2025-05-22", "publisher": "x"}]}'
+    )
+    result, error, notes = parse_subagent_text(short)
+    assert result is not None, error
+    assert result.findings[0].evidence_excerpt == "e"
+    assert result.findings[0].source_url == "https://example.com/a"
+    assert any("excerpt" in n for n in notes)
