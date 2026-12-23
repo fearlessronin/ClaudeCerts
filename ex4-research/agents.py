@@ -11,6 +11,7 @@ from claude_agent_sdk import AgentDefinition
 from sdk_tools import READ_TOOL, SEARCH_TOOL
 
 ALL_SECTORS = ("visual art", "music", "writing", "film")
+CORPUS_SERVER_NAME = "corpus"
 DEFAULT_SECTORS = ("music", "film")  # cheap default run; --full covers ALL_SECTORS
 
 SUBAGENT_OUTPUT = (
@@ -22,9 +23,10 @@ SUBAGENT_OUTPUT = (
 
 SEARCHER_PROMPT = (
     "You find sources for one subtopic of a research corpus. Run focused keyword searches with "
-    "search_sources. If a search returns an error with isRetryable true, retry that same query once. "
-    "If it still fails, stop: return status failed, and in error give failure_type, attempted_query, "
-    "partial_results (anything you got), and alternatives (other subtopics or queries worth trying). "
+    "search_sources. Make at most 6 search calls in total. If a search returns an error with isRetryable "
+    "true, retry that exact same query once, and no other query. If that retry also fails, make no more "
+    "search calls for this subtopic: return status failed, and in error give failure_type, attempted_query, "
+    "partial_results (anything you got), and alternatives (other queries worth trying later; do not run them). "
     "Never return an empty success. For each good source, return one finding whose claim is the "
     "source's main point and whose evidence_excerpt is a short quote from its snippet. " + SUBAGENT_OUTPUT
 )
@@ -40,7 +42,9 @@ SYNTHESIZER_PROMPT = (
     "You write the research report from the findings JSON in your task. Use these headings exactly, in "
     "this order, always, even when a section is empty: '## Well-established findings', "
     "'## Contested findings', '## Coverage gaps'. If no findings conflict, write 'None.' under Contested findings. "
-    "Each bullet cites its own full source URL, title, and publication date. Never write 'same as above' "
+    "Every bullet is a claim with its source: it ends with the full source URL, title, and publication date. "
+    "Do not write bullets that only describe the report (for example, 'see Contested findings below'); "
+    "put comparisons inside a sourced bullet, citing both sources. Never write 'same as above' "
     "or point to another bullet's source; repeat the URL. If findings disagree on a value, do "
     "not pick one: put the conflict under Contested findings with every value, its source, and its date. "
     "Under Coverage gaps, name each sector that failed and say why, using the error data. If no sector "
@@ -54,13 +58,18 @@ SYNTHESIZER_MAX_TURNS = 2
 
 
 def build_agents(model: str) -> dict[str, AgentDefinition]:
-    # background=False: each subagent's real result must reach the coordinator, not a
-    # "launched" receipt. The run also sets CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1.
+    """The searcher and analyst reference the top-level 'corpus' server by name (the SDK cannot take a live
+    server object inside an agent definition). The coordinator blocks the corpus tools; see research.build_options.
+
+    background=False: each subagent's real result must reach the coordinator, not a
+    "launched" receipt. The run also sets CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1.
+    """
     return {
         "searcher": AgentDefinition(
             description="Finds candidate sources for one research subtopic.",
             prompt=SEARCHER_PROMPT,
             tools=[SEARCH_TOOL],
+            mcpServers=[CORPUS_SERVER_NAME],
             model=model,
             maxTurns=SEARCHER_MAX_TURNS,
             background=False,
@@ -69,6 +78,7 @@ def build_agents(model: str) -> dict[str, AgentDefinition]:
             description="Reads given source URLs and extracts findings with excerpts and dates.",
             prompt=ANALYST_PROMPT,
             tools=[READ_TOOL],
+            mcpServers=[CORPUS_SERVER_NAME],
             model=model,
             maxTurns=ANALYST_MAX_TURNS,
             background=False,

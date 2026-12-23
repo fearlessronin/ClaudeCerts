@@ -28,7 +28,7 @@ def test_every_recorded_subagent_result_parses_to_its_logged_result() -> None:
     results = [r for r in _records("results.jsonl") if r["type"] == "subagent_result" and "result" in r]
     assert results, "fixture should contain validated subagent results"
     for record in results:
-        parsed, error = parse_subagent_text(record["raw"])
+        parsed, error, _notes = parse_subagent_text(record["raw"])
         assert error == ""
         assert parsed is not None
         assert parsed.model_dump() == record["result"]

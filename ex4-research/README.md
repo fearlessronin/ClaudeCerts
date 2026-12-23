@@ -6,9 +6,11 @@ conflicts and gaps honestly.
 
 ## Status
 
-- Offline tests: 35 passing (no API key needed).
-- Live runs: working. Parallel, sequential, and `--full` have each run to a passing report check.
-- Costs: the default run costs about $0.02 with Haiku; `--full` about $0.03 to $0.04.
+- Offline tests: 48 passing (no API key needed).
+- Live runs: parallel, sequential, and `--full` all pass the report check on the current code.
+- Costs: the default run costs about $0.02 with Haiku; `--full` about $0.03.
+- Coordinator restriction: the coordinator has no corpus tools in its prompt or options, but it can see the same tools as subagents. This is enforced by logging, not by blocking: any corpus call the coordinator makes appears as `coordinator` in `tool_calls.jsonl` and is flagged in the report problems. Blocking the tool names stopped the subagents too, so that approach didn't work with this SDK version.
+- Searcher limit: each searcher makes at most 6 search calls, and a failed query is retried once with the same query. The prompt asks for this; the logs show it, but the model does not always follow it exactly.
 
 ## Files
 
@@ -18,11 +20,11 @@ conflicts and gaps honestly.
 - `sdk_tools.py`: search and read as in-process SDK tools (`mcp__corpus__search_sources`, `mcp__corpus__read_source`).
 - `schemas.py`: pydantic models for findings and subagent results. A finding without `source_url` is rejected, and so is a `failed` result without error context. Invalid output is logged, not dropped.
 - `agents.py`: searcher, analyst, and synthesizer definitions, and the coordinator's goals. The subagent tool is named `Agent` in the bundled CLI (2.1.353); the exam guide calls it `Task`.
-- `research.py`: runs the coordinator. Logs every subagent call and result, validates output, and records cost and timing.
+- `research.py`: runs the coordinator. Logs every subagent call, corpus tool call, and result; validates output; and records cost and timing. Also repairs three known output shapes (a status synonym, a missing status, and a list-valued `attempted_query`), and logs each repair.
 - `report_check.py`: checks a finished report. Needs both conflicting values, sources, and dates under "Contested findings", a "Coverage gaps" section naming film, and a source URL on every claim.
 - `run.py`: the entry point.
 - `fixtures/music-film-haiku/`: one recorded live run (calls, results, report), replayed by the offline tests.
-- `test_corpus.py`, `test_schemas.py`, `test_report_check.py`, `test_scope.py`, `test_replay.py`: offline tests.
+- `test_corpus.py`, `test_schemas.py`, `test_report_check.py`, `test_scope.py`, `test_replay.py`, `test_parsing.py`: offline tests.
 
 ## Run
 
@@ -54,7 +56,8 @@ Defaults and limits:
 
 Each run writes to `ex4-research/runs/<timestamp>/`:
 - `calls.jsonl`: the input prompt each subagent received, with its `message_id`
-- `results.jsonl`: each subagent's raw output and validated result, or a `validation_error` record
+- `tool_calls.jsonl`: each corpus tool call and its result, tagged with the subagent that made it (`coordinator` if none)
+- `results.jsonl`: each subagent's raw output and validated result, or a `validation_error` record. Validated results list any repairs in `normalized`.
 - `report.md`: the final report
 
 Each run also appends a line to `ex4-research/runs/timing.csv`: mode, model, sectors, outcome, cost, wall time, Agent calls, the largest number of Agent calls in one API message, validation errors, and report problems.
@@ -76,5 +79,8 @@ On these runs parallel was not measurably faster. The spread within each mode (a
 
 - **Batching:** in parallel mode, `max_calls_in_one_message` should match the number of sectors (2 by default, 4 with `--full`). It's counted by `message_id`.
 - **Context passing:** each analyst prompt should contain URLs, and the synthesizer prompt should contain the findings JSON. `test_replay.py` checks this on the recorded run.
+- **Tool use:** `tool_calls.jsonl` should show only `searcher` and `analyst` entries. A `coordinator` entry means the coordinator used a corpus tool.
+- **Retry:** a film query should fail once with a transient error, then appear once more with the same query text.
+- **Fallbacks:** a subagent type other than searcher, analyst, or synthesizer is flagged in the report problems.
 - **Validation:** `validation_error` records mean a subagent returned output that didn't match the schema. They are logged, not dropped.
 - **Source attribution:** every claim should carry its own URL. The report check fails if any claim lacks one.

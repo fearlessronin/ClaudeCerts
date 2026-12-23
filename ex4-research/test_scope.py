@@ -59,3 +59,28 @@ def test_default_model_is_haiku_and_budget_is_capped(monkeypatch) -> None:
 def test_full_flag_switches_scope(monkeypatch) -> None:
     monkeypatch.setattr("sys.argv", ["run.py", "--full"])
     assert run_module.parse_args().full is True
+
+
+def test_corpus_tools_are_permitted_for_subagents_and_watched_for_the_coordinator() -> None:
+    from research import build_options
+    from sources import load_corpus
+    from sdk_tools import READ_TOOL, SEARCH_TOOL
+
+    options = build_options("parallel", load_corpus(), DEFAULT_SECTORS, "claude-haiku-5-5", 0.5, 20)
+    # Blocking the names globally stopped subagents too, so the coordinator's corpus calls are
+    # detected in the logs instead (tool_calls.jsonl, subagent 'coordinator').
+    assert options.allowed_tools == ["Agent", SEARCH_TOOL, READ_TOOL]
+    assert "corpus" in options.mcp_servers
+
+
+def test_subagents_reference_corpus_server_and_only_their_tools() -> None:
+    from agents import CORPUS_SERVER_NAME, build_agents
+    from sdk_tools import READ_TOOL, SEARCH_TOOL
+
+    agents = build_agents("claude-haiku-5-5")
+    assert agents["searcher"].tools == [SEARCH_TOOL]
+    assert agents["analyst"].tools == [READ_TOOL]
+    assert agents["synthesizer"].tools == []
+    assert agents["searcher"].mcpServers == [CORPUS_SERVER_NAME]
+    assert agents["analyst"].mcpServers == [CORPUS_SERVER_NAME]
+    assert agents["synthesizer"].mcpServers is None
