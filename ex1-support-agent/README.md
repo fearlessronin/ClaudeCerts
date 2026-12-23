@@ -17,6 +17,7 @@ Practice designing an agentic loop with tool integration, structured error handl
 These live in `tools.py` and `hooks.py`, not in prompts or descriptions:
 
 - **Verify first:** a refund needs a verified customer. `verify_customer` verifies on an exact email match only. A name never verifies; it returns a count of matches and no emails.
+- **Search needs verification:** `search_orders` is blocked with a `permission` error until a customer is verified, and it only accepts the verified email as `customer_email`.
 - **Ownership:** a refund on an order that belongs to another customer is blocked with a `permission` error.
 - **Status:** a refund on an order that isn't delivered returns a `business` error and is not retried.
 - **Limit:** a refund over $100 is redirected to `escalate_to_human`, with a full handoff (reason, customer email, issue, root cause, amount, recommended action).
