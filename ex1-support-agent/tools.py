@@ -22,6 +22,7 @@ SAMPLE_ORDERS: dict[str, dict[str, Any]] = {
     "A100": {"order_id": "A100", "status": "delivered", "total": 45.00, "customer_email": "ana@example.com"},
     "B200": {"order_id": "B200", "status": "shipped", "total": 480.00, "customer_email": "ben@example.com"},
     "C300": {"order_id": "C300", "status": "processing", "total": 120.00, "customer_email": "ana@example.com"},
+    "D400": {"order_id": "D400", "status": "delivered", "total": 40.00, "customer_email": "ben@example.com"},
 }
 
 # Two customers share the name "Sam Ortiz" on purpose, to test ambiguous name lookups.
