@@ -20,6 +20,7 @@ from typing import Any
 from claude_agent_sdk import (
     AssistantMessage,
     ClaudeAgentOptions,
+    HookMatcher,
     ResultMessage,
     ToolResultBlock,
     ToolUseBlock,
@@ -29,7 +30,7 @@ from claude_agent_sdk import (
 from pydantic import ValidationError
 
 from agents import build_agents, coordinator_prompt
-from report_check import check_report
+from report_check import check_report, drop_uncited_bullets
 from schemas import SubagentResult
 from sdk_tools import READ_TOOL, SEARCH_TOOL
 from sources import Doc, load_corpus
@@ -70,6 +71,8 @@ class RunStats:
     subtype: str = ""
     unexpected_subagents: int = 0
     rejected_findings: int = 0
+    hook_filtered: int = 0  # analyst outputs rewritten by the PostToolUse hook before the coordinator saw them
+    removed_uncited: int = 0  # report bullets with no source URL, removed after synthesis
     repairs: int = 0
     notes: list[str] = field(default_factory=list)
     report_problems: list[str] = field(default_factory=list)
@@ -91,6 +94,7 @@ def build_options(
     model: str,
     max_budget_usd: float,
     max_turns: int,
+    post_hooks: dict[str, list[HookMatcher]] | None = None,
 ) -> ClaudeAgentOptions:
     """Coordinator options. No MCP servers: the corpus server is started only by subagents."""
     return ClaudeAgentOptions(
@@ -102,6 +106,7 @@ def build_options(
         wait_for_background_agents=True,
         max_turns=max_turns,
         max_budget_usd=max_budget_usd,
+        hooks=post_hooks,
         env={
             "CLAUDE_CODE_MAX_OUTPUT_TOKENS": MAX_OUTPUT_TOKENS,
             # Keep subagents in the foreground so each result comes back to the coordinator.
@@ -123,10 +128,11 @@ async def run_research(
     tool_log = JsonlLog(run_dir / "tool_calls.jsonl")
     results_log = JsonlLog(run_dir / "results.jsonl")
 
-    options = build_options(mode, sectors, model, max_budget_usd, max_turns)
     corpus = load_corpus()
-
     stats = RunStats(mode=mode, model=model, sectors=" ".join(sectors))
+    options = build_options(
+        mode, sectors, model, max_budget_usd, max_turns, post_hooks=_post_hooks(corpus, results_log, stats),
+    )
     pending: dict[str, str] = {}  # Agent tool_use_id -> subagent_type, for matching results
     subagent_ids: dict[str, str] = {}  # Agent tool_use_id -> subagent_type, kept for tool logs
     tool_calls: dict[str, tuple[str, str]] = {}  # subagent tool_use_id -> (subagent, tool name)
@@ -147,6 +153,7 @@ async def run_research(
             stats.subtype = message.subtype
 
     stats.wall_seconds = round(time.monotonic() - started, 1)
+    report, stats.removed_uncited = drop_uncited_bullets(report)
     corpus_urls = {d.url for d in corpus}
     stats.report_problems = check_report(report, corpus_urls)
     report = report + _run_notes(stats)
@@ -242,6 +249,18 @@ def _log_subagent_tool_results(
             })
 
 
+def _post_hooks(corpus: list[Doc], log: JsonlLog, stats: RunStats) -> dict[str, list[HookMatcher]]:
+    """Wire the output filter. Imported here because output_filter imports this module."""
+    from output_filter import make_filter_hook
+
+    def on_filtered(reasons: list[str]) -> None:
+        stats.hook_filtered += 1
+        log.write({"type": "analyst_output_filtered", "removed": reasons})
+
+    hook = make_filter_hook(corpus, on_filtered)
+    return {"PostToolUse": [HookMatcher(matcher="Agent", hooks=[hook])]}
+
+
 def _run_notes(stats: RunStats) -> str:
     """A section disclosing what was repaired or rejected, so a reader can see lost output."""
     lines = [
@@ -249,6 +268,8 @@ def _run_notes(stats: RunStats) -> str:
         "## Run notes",
         f"- Subagent outputs rejected by validation: {stats.validation_errors}.",
         f"- Findings rejected (source not in corpus, or quote not in source text): {stats.rejected_findings}.",
+        f"- Analyst outputs rewritten before synthesis (unverified findings removed): {stats.hook_filtered}.",
+        f"- Report bullets removed for having no source URL: {stats.removed_uncited}.",
         f"- Output repairs applied (status, attempted_query): {stats.repairs}.",
     ]
     lines += [f"- {note}" for note in stats.notes]

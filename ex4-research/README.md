@@ -82,8 +82,8 @@ Parallel was about 15 seconds faster on average, but the runs overlap: sequentia
 
 - **Coordinator restriction** is enforced by architecture: the coordinator never starts the corpus server, so it can't call those tools.
 - **Sequential mode** depends on the prompt. One run in the timing set sent two searcher calls in one message. The run is flagged, but the mode isn't enforced.
-- **The synthesizer doesn't always follow the citation rule.** Some runs had an uncited bullet, such as a statement about a subtopic with no findings. The report checker flags it, and such a run does not pass.
-- **Findings reach the synthesizer even if rejected.** The coordinator forwards the analysts' output itself. Rejected findings are logged and disclosed in the run notes, but they are not removed from what the synthesizer sees.
+- **Uncited bullets are removed after synthesis.** `drop_uncited_bullets` in `report_check.py` deletes any findings bullet with no source URL and counts it in the run notes. A section left empty gets "None.". Coverage gaps are not touched, so a Coverage gaps bullet can still lack a URL.
+- **Unverified findings are removed before the synthesizer sees them.** A `PostToolUse` hook (`output_filter.py`) rewrites each analyst's Agent result to drop findings that fail verification, and the run notes count the rewrites. The hook is covered by offline tests. The live run that added it had no rejected findings, so the live path has not been exercised yet. Whether the SDK applies the replacement to Agent results is unconfirmed until a live run has a rejection to remove.
 - **The corpus is fictional**, and the report checker is written for this corpus's conflict.
 - **The exam's name for the subagent tool is "Task."** The bundled CLI calls it "Agent," and the code uses that name.
 

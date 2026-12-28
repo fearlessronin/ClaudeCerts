@@ -83,3 +83,60 @@ def _findings_lines(report: str) -> list[str]:
             if line.strip().startswith(("-", "*")):
                 lines.append(line.strip())
     return lines
+
+
+FINDINGS_HEADINGS = ("## Well-established findings", "## Contested findings")
+
+
+def drop_uncited_bullets(report: str) -> tuple[str, int]:
+    """Remove findings bullets that have no source URL, so check_report only sees sourced claims.
+
+    Returns (cleaned report, number removed). The same rule as check_report: a bullet with no
+    https:// URL, and not a lead-in ending in ':', is removed with its sub-bullets. A section
+    left with no bullets gets 'None.' under its heading. The caller discloses the count in the run notes.
+    """
+    lines = report.split("\n")
+    blocks = _top_level_blocks(lines)
+    keep = [True] * len(lines)
+    removed = 0
+    for start, end in blocks:
+        joined = " ".join(line.strip() for line in lines[start : end + 1])
+        if "https://" in joined or joined.endswith(":"):
+            continue
+        for i in range(start, end + 1):
+            keep[i] = False
+        removed += 1
+    cleaned = "\n".join(line for line, kept in zip(lines, keep) if kept)
+    for heading in FINDINGS_HEADINGS:
+        if heading in cleaned and not any(BULLET.match(x) for x in _section(cleaned, heading).splitlines()):
+            if "None." not in _section(cleaned, heading):
+                cleaned = cleaned.replace(heading, heading + "\n\nNone.", 1)
+    return cleaned, removed
+
+
+def _top_level_blocks(lines: list[str]) -> list[tuple[int, int]]:
+    """(start, end) line indexes of each top-level bullet in a findings section, with its sub-lines."""
+    blocks: list[tuple[int, int]] = []
+    in_findings = False
+    current: tuple[int, int] | None = None
+    for i, line in enumerate(lines):
+        if line.startswith("## "):
+            if current is not None:
+                blocks.append(current)
+            current = None
+            in_findings = line.strip() in FINDINGS_HEADINGS
+        elif not in_findings:
+            continue
+        elif BULLET.match(line) and not line.startswith((" ", "\t")):
+            if current is not None:
+                blocks.append(current)
+            current = (i, i)
+        elif not line.strip():
+            if current is not None:
+                blocks.append(current)
+            current = None
+        elif current is not None:
+            current = (current[0], i)
+    if current is not None:
+        blocks.append(current)
+    return blocks
