@@ -94,7 +94,7 @@ EXTRACT_INVOICE_TOOL: dict[str, Any] = {
                 **_nullable("number"),
                 "description": "The total as written in the document. Null if no amount is stated.",
             },
-            "invoice_date": {**_nullable("string"), "description": "ISO 8601 YYYY-MM-DD, or null."},
+            "invoice_date": {**_nullable("string"), "description": "The date the invoice was issued, as YYYY-MM-DD. Not an order date, delivery date, or due date. For a purchase order, null: an order date is not an invoice date."},
             "due_date": {**_nullable("string"), "description": "ISO 8601 YYYY-MM-DD, or null if no date is written."},
             "po_number": {**_nullable("string"), "description": "Purchase order number, or null."},
             "line_items": {

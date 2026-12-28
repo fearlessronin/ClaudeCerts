@@ -92,7 +92,7 @@ Three runs in a row, same code, same fixtures (`runs/20261228-140431`, `-140636`
 
 - First pass: 12 of 12 documents passed validation in each run. No retries were needed.
 - Routed to review in each run: 06 (conflict_detected), 07 (null stated_total), 10 (document_type confidence 0.30).
-- Accuracy in each run: 12 of 12 on vendor, document_type, due_date, po_number, stated_total, and conflict_detected. invoice_date is 11 of 12. The miss is 09, the purchase order: the model filled in its order date, which the label leaves null by design.
+- Accuracy in each run: 12 of 12 on vendor, document_type, due_date, po_number, stated_total, and conflict_detected. invoice_date was 11 of 12 until the field was clarified: the model filled in the order date on the purchase order (09). The description now says a purchase order has no invoice date, and the run with that change (`runs/20261228-142143`) scores 12 of 12. The earlier three runs are unchanged and are a record of the old definition.
 - Cost: $0.0035 per run, from the logged token counts at the real rates. The first-pass estimate is about $0.15, because the estimate reserves the full output limit for every request. It is a deliberate upper bound, so the cap is conservative.
 
 Earlier runs before the fixes below were not clean. The dollar figures in those early logs used placeholder rates and are overstated about tenfold; their token counts are still valid.
@@ -110,4 +110,5 @@ Three identical runs are a small sample. They show the pipeline is stable on the
 - Long documents are merged with a simple rule: first non-null value wins, and disagreement sets `conflict_detected`. Chunk-level conflict flags are ignored, because a part may hold some line items but not the total.
 - Retries are synchronous, so a retry is not batched. That is a cost trade-off, not a limit of the API.
 - A document with several bad parts can use several part retries. The retry of a part is not checked against the rest of the document until the merge.
+- The `information_absent` retry outcome has only been tested offline. No live run has produced it, so the live model's behavior on that path is unverified.
 - The model is not deterministic. Three clean runs on these fixtures do not rule out failures on other documents or other days. Run it several times before trusting a number.

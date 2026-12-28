@@ -11,6 +11,8 @@ Rules:
 - Record only what the document states. Never calculate a value the document does not write.
   Example: "payment due thirty days after delivery" is not a due date. Use null for due_date.
 - If a value is not in the document, use null. Do not guess.
+- invoice_date is the date an invoice was issued. It is not an order date, a delivery date, or a due date.
+  A purchase order has an order date, which is not an invoice date: use null for invoice_date on a purchase order.
 - stated_total is the total as written. If no total is written as an amount, use null.
 - Dates: output ISO 8601, YYYY-MM-DD. Read a numeric date like 03/01/26 as MM/DD/YY (March 1, 2026),
   unless the document says otherwise. When a date is ambiguous, lower its field_confidence.
