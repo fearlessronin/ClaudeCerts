@@ -1,0 +1,9 @@
+BLUE HARBOR CLEANING LTD
+Invoice No: BH-0442
+Invoice date: 03/01/26
+
+Description                     Qty     Rate      Amount
+Office cleaning (March)           3     80.00     240.00
+Cleaning supplies                 1     25.00      25.00
+
+Total                                             265.00

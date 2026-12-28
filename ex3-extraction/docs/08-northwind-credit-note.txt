@@ -1,0 +1,9 @@
+NORTHWIND PRINT SUPPLY
+CREDIT NOTE CN-1101
+Date: 2026-01-20
+Against invoice: INV-1101
+
+Item                                     Qty      Amount
+Toner black (returned, unused)            1        120.00
+
+Credit amount: 120.00

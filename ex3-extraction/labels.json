@@ -1,0 +1,111 @@
+{
+  "01-northwind-table.txt": {
+    "vendor": "Northwind Print Supply",
+    "document_type": "invoice",
+    "stated_total": 235.00,
+    "invoice_date": "2026-01-03",
+    "due_date": "2026-02-02",
+    "po_number": "PO-8821",
+    "conflict_detected": false
+  },
+  "02-blueharbor-table-mdy.txt": {
+    "vendor": "Blue Harbor Cleaning Ltd",
+    "document_type": "invoice",
+    "stated_total": 265.00,
+    "invoice_date": "2026-03-01",
+    "due_date": null,
+    "po_number": null,
+    "conflict_detected": false
+  },
+  "03-crescent-narrative.txt": {
+    "vendor": "Crescent Bindery Ltd",
+    "document_type": "invoice",
+    "stated_total": 480.00,
+    "invoice_date": "2026-01-13",
+    "due_date": null,
+    "po_number": null,
+    "conflict_detected": false
+  },
+  "04-corner-cafe-receipt.txt": {
+    "vendor": "The Corner Cafe",
+    "document_type": "receipt",
+    "stated_total": 14.40,
+    "invoice_date": "2026-01-05",
+    "due_date": null,
+    "po_number": null,
+    "conflict_detected": false
+  },
+  "05-lakeside-no-due.txt": {
+    "vendor": "Lakeside Software Services",
+    "document_type": "invoice",
+    "stated_total": 1200.00,
+    "invoice_date": "2026-01-09",
+    "due_date": null,
+    "po_number": null,
+    "conflict_detected": false
+  },
+  "06-pioneer-mismatch.txt": {
+    "vendor": "Pioneer Freight Co",
+    "document_type": "invoice",
+    "stated_total": 275.00,
+    "invoice_date": "2026-01-11",
+    "due_date": "2026-02-10",
+    "po_number": null,
+    "conflict_detected": true
+  },
+  "07-atlas-master-agreement.txt": {
+    "vendor": "Atlas Staffing Group",
+    "document_type": "invoice",
+    "stated_total": null,
+    "invoice_date": "2026-01-14",
+    "due_date": null,
+    "po_number": null,
+    "conflict_detected": false
+  },
+  "08-northwind-credit-note.txt": {
+    "vendor": "Northwind Print Supply",
+    "document_type": "credit_note",
+    "stated_total": 120.00,
+    "invoice_date": "2026-01-20",
+    "due_date": null,
+    "po_number": null,
+    "conflict_detected": false
+  },
+  "09-riverside-po.txt": {
+    "vendor": "Riverside Dental Lab",
+    "document_type": "other",
+    "document_type_detail": "purchase order",
+    "stated_total": 540.00,
+    "invoice_date": null,
+    "due_date": null,
+    "po_number": "PO-9002",
+    "conflict_detected": false
+  },
+  "10-maplegrove-long.txt": {
+    "vendor": "Maple Grove Office Supply",
+    "document_type": "invoice",
+    "stated_total": 3340.20,
+    "invoice_date": "2026-01-20",
+    "due_date": "2026-02-19",
+    "po_number": "PO-6604",
+    "conflict_detected": false
+  },
+  "11-greenfield-narrative.txt": {
+    "vendor": "Greenfield Design Studio",
+    "document_type": "invoice",
+    "stated_total": 2500.00,
+    "invoice_date": "2026-01-03",
+    "due_date": "2026-02-02",
+    "po_number": null,
+    "conflict_detected": false
+  },
+  "12-bayview-receipt.txt": {
+    "vendor": "Bayview Hardware",
+    "document_type": "receipt",
+    "stated_total": 86.45,
+    "invoice_date": "2026-01-17",
+    "due_date": null,
+    "po_number": "PO-7710",
+    "conflict_detected": false
+  }
+}

@@ -3,3 +3,4 @@ __pycache__/
 .venv/
 *.log
 ex4-research/runs/
+ex3-extraction/runs/

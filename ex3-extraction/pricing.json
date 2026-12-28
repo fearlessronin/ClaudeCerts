@@ -1,0 +1,6 @@
+{
+  "_note": "Claude Haiku 5.5, prompts up to 100,000 tokens. Source: platform.claude.com/docs/en/about-claude/pricing (fetched 2026-12-28). Batch discount is 50% on input and output.",
+  "input_per_mtok": 0.10,
+  "output_per_mtok": 0.50,
+  "batch_discount": 0.5
+}

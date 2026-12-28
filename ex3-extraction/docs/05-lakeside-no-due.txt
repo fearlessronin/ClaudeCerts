@@ -1,0 +1,13 @@
+LAKESIDE SOFTWARE SERVICES
+Invoice number: LSS-7781
+Invoice date: 2026-01-09
+
+Bill to: Harbor Logistics Ltd
+
+Description                                    Amount
+Annual support plan (Tier 2)                  1000.00
+Initial system setup                           200.00
+
+Amount payable                                1200.00
+
+Payment terms: none stated on this invoice.

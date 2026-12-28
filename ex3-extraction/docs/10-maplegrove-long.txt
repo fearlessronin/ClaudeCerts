@@ -1,0 +1,77 @@
+MAPLE GROVE OFFICE SUPPLY
+Invoice MG-20004
+Invoice date: 2026-01-20
+Due date: 2026-02-19
+PO: PO-6604
+
+--- Page 1 of 3 ---
+Description                          Qty     Amount
+Printer paper pack, lot 01          1       47.44
+Printer paper pack, lot 02          1       84.88
+Printer paper pack, lot 03          1       32.32
+Printer paper pack, lot 04          1       68.76
+Printer paper pack, lot 05          1       16.20
+Printer paper pack, lot 06          1       53.64
+Printer paper pack, lot 07          1       91.08
+Printer paper pack, lot 08          1       37.52
+Printer paper pack, lot 09          1       74.96
+Printer paper pack, lot 10          1       22.40
+Printer paper pack, lot 11          1       59.84
+Printer paper pack, lot 12          1       96.28
+Printer paper pack, lot 13          1       43.72
+Printer paper pack, lot 14          1       81.16
+Printer paper pack, lot 15          1       28.60
+Printer paper pack, lot 16          1       65.04
+Printer paper pack, lot 17          1       12.48
+Printer paper pack, lot 18          1       49.92
+Printer paper pack, lot 19          1       87.36
+Printer paper pack, lot 20          1       33.80
+
+--- Page 2 of 3 ---
+Description                          Qty     Amount
+Printer paper pack, lot 21          1       71.24
+Printer paper pack, lot 22          1       18.68
+Printer paper pack, lot 23          1       56.12
+Printer paper pack, lot 24          1       92.56
+Printer paper pack, lot 25          1       40.00
+Printer paper pack, lot 26          1       77.44
+Printer paper pack, lot 27          1       24.88
+Printer paper pack, lot 28          1       61.32
+Printer paper pack, lot 29          1       98.76
+Printer paper pack, lot 30          1       46.20
+Printer paper pack, lot 31          1       83.64
+Printer paper pack, lot 32          1       30.08
+Printer paper pack, lot 33          1       67.52
+Printer paper pack, lot 34          1       14.96
+Printer paper pack, lot 35          1       52.40
+Printer paper pack, lot 36          1       88.84
+Printer paper pack, lot 37          1       36.28
+Printer paper pack, lot 38          1       73.72
+Printer paper pack, lot 39          1       21.16
+Printer paper pack, lot 40          1       57.60
+
+--- Page 3 of 3 ---
+Description                          Qty     Amount
+Printer paper pack, lot 41          1       95.04
+Printer paper pack, lot 42          1       42.48
+Printer paper pack, lot 43          1       79.92
+Printer paper pack, lot 44          1       26.36
+Printer paper pack, lot 45          1       63.80
+Printer paper pack, lot 46          1       11.24
+Printer paper pack, lot 47          1       48.68
+Printer paper pack, lot 48          1       85.12
+Printer paper pack, lot 49          1       32.56
+Printer paper pack, lot 50          1       70.00
+Printer paper pack, lot 51          1       17.44
+Printer paper pack, lot 52          1       53.88
+Printer paper pack, lot 53          1       91.32
+Printer paper pack, lot 54          1       38.76
+Printer paper pack, lot 55          1       76.20
+Printer paper pack, lot 56          1       22.64
+Printer paper pack, lot 57          1       60.08
+Printer paper pack, lot 58          1       97.52
+Printer paper pack, lot 59          1       44.96
+Printer paper pack, lot 60          1       81.40
+
+Invoice total                         3,340.20
+Payment by bank transfer within 30 days.

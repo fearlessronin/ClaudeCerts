@@ -1,0 +1,15 @@
+NORTHWIND PRINT SUPPLY
+12 Mill Road, Leeds
+Invoice INV-1101
+Date: 2026-01-03
+Due: 2026-02-02
+PO: PO-8821
+
+Item                 Qty      Unit      Amount
+Paper A4 (box)        4       25.00     100.00
+Toner black           2       60.00     120.00
+Shipping                                 15.00
+
+Subtotal                                 235.00
+Tax (0%)                                   0.00
+TOTAL                                    235.00
