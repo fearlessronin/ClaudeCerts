@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PullRequestReview",
+  "type": "object",
+  "properties": {
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "Path of the changed file, as it appears in the diff."
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Line number in the new version of the file, on a line the diff adds or changes."
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["low", "medium", "high"]
+          },
+          "issue": {
+            "type": "string",
+            "description": "What is wrong and when it happens, in one or two sentences."
+          },
+          "suggested_fix": {
+            "type": "string",
+            "description": "The smallest change that fixes the problem."
+          },
+          "detected_pattern": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "description": "Short snake_case label for the kind of problem."
+          }
+        },
+        "required": ["file", "line", "severity", "issue", "suggested_fix", "detected_pattern"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["findings"],
+  "additionalProperties": false
+}

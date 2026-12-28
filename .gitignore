@@ -4,3 +4,4 @@ __pycache__/
 *.log
 ex4-research/runs/
 ex3-extraction/runs/
+.claude/settings.local.json

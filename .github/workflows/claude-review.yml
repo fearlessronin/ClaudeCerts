@@ -1,0 +1,75 @@
+# Claude review of each pull request. Posts findings as inline comments; see REVIEW.md for what it flags.
+#
+# Setup: add a repository secret named ANTHROPIC_API_KEY (Settings > Secrets and variables > Actions).
+# Fork pull requests are skipped: GitHub does not give them repository secrets.
+
+name: Claude PR review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLAUDE_CODE_VERSION: "2.1.183"
+    steps:
+      - name: Check out the pull request head
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Set up Node and Python
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Claude Code
+        run: npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+
+      - name: Collect the diff against the base branch
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags origin "$BASE_REF"
+          git diff "origin/$BASE_REF...HEAD" > pr.diff
+          wc -l pr.diff
+
+      - name: Find findings already posted on this pull request
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python .github/scripts/post_review.py previous > previous.json
+
+      - name: Run the review
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          PREVIOUS="$(cat previous.json)"
+          RULES='Review the diff on stdin against the rules in your instructions. Return findings in the JSON schema, or an empty list. Do not report anything already listed below unless it still applies to a line that changed, and do not report anything no longer present in the diff.'
+          PROMPT="$(printf '%s\n\nAlready posted:\n%s' "$RULES" "$PREVIOUS")"
+          cat pr.diff | claude -p "$PROMPT" \
+            --model claude-haiku-5-5 \
+            --output-format json \
+            --json-schema "$(cat review-schema.json)" \
+            --max-budget-usd 0.50 \
+            --append-system-prompt "$(cat REVIEW.md)" \
+            --settings .claude/settings.json \
+            --disallowedTools Bash Edit Write > review.json
+          python -c "import json,sys; d=json.load(open('review.json')); print('cost:', d.get('total_cost_usd'), 'turns:', d.get('num_turns'))"
+
+      - name: Post findings as inline comments
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python .github/scripts/post_review.py post review.json pr.diff
