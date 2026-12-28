@@ -36,6 +36,7 @@ def run_review(diff: str, budget: float) -> dict:
         "--model", MODEL,
         "--output-format", "json",
         "--json-schema", (ROOT / "review-schema.json").read_text(encoding="utf-8"),
+        "--max-turns", "4",
         "--max-budget-usd", str(budget),
         "--append-system-prompt", (ROOT / "REVIEW.md").read_text(encoding="utf-8"),
         "--settings", str(ROOT / ".claude" / "settings.json"),

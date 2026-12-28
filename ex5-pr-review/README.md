@@ -37,9 +37,9 @@ The files sit at the repo root because the workflow and the review rules expect 
 5. `post_review.py post` posts each new finding:
    - A finding on a line the diff changes or shows becomes an inline comment.
    - A finding on any other line becomes a PR-level comment, because GitHub only anchors inline comments to diff lines.
-   - A finding whose fingerprint is already posted is skipped.
+   - A finding whose fingerprint is already posted is skipped. This check reads both kinds of comment, inline and PR-level, so a finding posted as a PR-level comment isn't repeated either.
 
-A fingerprint is the file, the `detected_pattern`, and the text of the flagged line. Whitespace doesn't change it, and neither does a line number that moves after a new commit. So a re-run doesn't repeat an issue unless the flagged line changed.
+A fingerprint is the file, the `detected_pattern`, and the text of the flagged line. Whitespace doesn't change it, and neither does a line number that moves after a new commit. So a re-run doesn't repeat an issue unless the flagged line changed. Within one review, two findings on different lines with identical text both post, because the line number separates them.
 
 ## Setup
 
@@ -51,7 +51,7 @@ Forked pull requests are skipped. GitHub doesn't give forks the repository's sec
 ## Limits and cost
 
 - **Budget:** each review is capped at $0.50 with `--max-budget-usd`. The local run on the Exercise 3 commit cost about $0.01.
-- **Turns:** the workflow doesn't pass `--max-turns`, because the installed CLI doesn't list that flag. The budget is the only limit on the run.
+- **Turns:** the workflow and `run.py` pass `--max-turns 4`. The installed CLI accepts the flag even though its `--help` text doesn't list it. The budget is the second limit on the run.
 - **Version:** the workflow pins Claude Code to `2.1.183`, the version installed here. If the install step fails, the pin is the first thing to check.
 - **Output location:** the posting script accepts the structured result in either of the places Claude Code may put it. The first live run will show which one is used.
 - **Judgment:** the model decides what counts as a bug. Skipped style and naming follow from `REVIEW.md`, not from a check in code.
@@ -61,6 +61,8 @@ Forked pull requests are skipped. GitHub doesn't give forks the repository's sec
 Offline tests for the posting logic:
 
     python -m pytest .github/scripts -q
+
+These cover the diff line mapping (including added lines that look like file headers), the fingerprints, the post plan, and dedupe against both kinds of comment.
 
 The local dry run needs the `claude` command and a valid key in `.env`:
 

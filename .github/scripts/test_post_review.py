@@ -12,6 +12,8 @@ from post_review import (
     parse_diff_lines,
     parse_findings,
     plan_posts,
+    posted_markers,
+    previous_entry,
 )
 
 DIFF = """diff --git a/util.py b/util.py
@@ -104,3 +106,42 @@ def test_same_finding_twice_in_one_review_is_posted_once() -> None:
 def test_malformed_finding_is_dropped() -> None:
     bad = {"file": "util.py", "line": "three", "severity": "critical"}
     assert plan_posts([bad], set(), parse_diff_lines(DIFF), _reader) == []
+
+
+def test_same_pattern_on_identical_lines_in_one_review_are_two_findings() -> None:
+    # Two lines with the same text (e.g. the same division in two functions) are two findings.
+    second = dict(GOOD, line=2)
+    plan = plan_posts([GOOD, second], set(), parse_diff_lines(DIFF), _reader)
+    assert [a for a, _, _ in plan] == ["inline", "inline"]
+
+
+def test_changed_line_that_looks_like_a_file_header_is_still_a_line() -> None:
+    # Added line "++ b/fake.py" appears as "+++ b/fake.py"; removed line "-- note" as "--- note".
+    diff = """diff --git a/notes.py b/notes.py
+--- a/notes.py
++++ b/notes.py
+@@ -1,2 +1,2 @@
+--- note
++++ b/fake.py
+ x = 1
+"""
+    lines = parse_diff_lines(diff)
+    assert lines["notes.py"] == {1, 2}
+    assert "fake.py" not in lines
+
+
+def test_summary_comment_marker_counts_as_posted() -> None:
+    # A finding outside the diff is posted as a PR-level comment. Its marker must still block a repost.
+    fp = fingerprint(GOOD["file"], GOOD["detected_pattern"], _reader(GOOD["file"], GOOD["line"]))
+    summary_comment = {"body": f"`util.py` line 99 (not in this diff's lines):\n\nbody\n\n<!-- claude-review:fp={fp} -->"}
+    posted = posted_markers([summary_comment])
+    plan = plan_posts([dict(GOOD, line=99)], posted, parse_diff_lines(DIFF), _reader)
+    assert [a for a, _, _ in plan] == ["skip"]
+
+
+def test_previous_entry_reads_file_and_line_from_summary_comment() -> None:
+    fp = "abcdef0123456789"
+    comment = {"body": f"`util.py` line 99 (not in this diff's lines):\n\nbody\n\n<!-- claude-review:fp={fp} -->"}
+    entry = previous_entry(comment)
+    assert entry is not None
+    assert (entry["file"], entry["line"], entry["fingerprint"]) == ("util.py", 99, fp)

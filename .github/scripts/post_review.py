@@ -23,7 +23,8 @@ from typing import Any, Callable
 
 API = os.environ.get("GITHUB_API_URL", "https://api.github.com")
 MARKER = re.compile(r"<!-- claude-review:fp=([0-9a-f]{16}) -->")
-HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
+HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
+SUMMARY_HEADER = re.compile(r"^`([^`]+)` line (\d+)")
 SEVERITIES = ("low", "medium", "high")
 
 
@@ -37,33 +38,48 @@ def marker_of(body: str) -> str | None:
     return match.group(1) if match else None
 
 
+def _count(value: str | None) -> int:
+    """A hunk header leaves out the count when it is 1."""
+    return 1 if value is None else int(value)
+
+
 def parse_diff_lines(diff_text: str) -> dict[str, set[int]]:
     """Map each file to the new-side line numbers the diff shows (added or unchanged lines in a hunk).
-    GitHub accepts an inline comment only on these lines."""
+    GitHub accepts an inline comment only on these lines.
+
+    The @@ header says how many old and new lines follow it. Inside a hunk, every line is counted
+    by its first character, so content such as '+++ b/x' or '--- y' is a changed line, not a file header.
+    Only outside a hunk are 'diff --git', '+++ ' and '@@' read as structure."""
     lines: dict[str, set[int]] = {}
     current: str | None = None
     new_line = 0
+    old_left = 0  # old-side lines the current hunk still owes
+    new_left = 0  # new-side lines the current hunk still owes
     for raw in diff_text.splitlines():
-        if raw.startswith("+++ "):
+        if old_left or new_left:
+            if raw.startswith("\\"):
+                continue  # "\ No newline at end of file" does not count
+            kind = "add" if raw.startswith("+") else "remove" if raw.startswith("-") else "context"
+            if kind != "remove":
+                if current is not None:
+                    lines[current].add(new_line)
+                new_line += 1
+                new_left -= 1
+            if kind != "add":
+                old_left -= 1
+        elif raw.startswith("diff --git"):
+            current = None
+        elif raw.startswith("+++ "):
             path = raw[4:].strip()
             current = path[2:] if path.startswith("b/") else None
             if current is not None:
                 lines.setdefault(current, set())
         elif raw.startswith("@@"):
             match = HUNK.match(raw)
-            new_line = int(match.group(1)) if match else 0
-        elif raw.startswith(("diff ", "index ", "--- ", "new file", "deleted file", "similarity", "rename ")):
-            new_line = 0  # a file header ends the previous hunk
-        elif current is None or new_line == 0:
-            continue
-        elif raw.startswith("+"):
-            lines[current].add(new_line)
-            new_line += 1
-        elif raw.startswith("-") or raw.startswith("\\"):
-            continue  # removed lines and "\ No newline" markers do not advance the new side
-        elif raw.startswith(" ") or raw == "":
-            lines[current].add(new_line)  # unchanged context line
-            new_line += 1
+            if match:
+                old_left = _count(match.group(2))
+                new_line = int(match.group(3))
+                new_left = _count(match.group(4))
     return lines
 
 
@@ -101,15 +117,17 @@ def plan_posts(
     """Decide what to do with each finding, without calling the API.
     Returns (action, finding, fingerprint) where action is 'inline', 'summary', or 'skip'."""
     plan = []
-    seen: set[str] = set()
+    seen: set[tuple[str, int]] = set()
     for finding in findings:
         if not valid_finding(finding):
             continue
         fp = fingerprint(finding["file"], finding["detected_pattern"], read_line(finding["file"], finding["line"]))
-        if fp in already_posted or fp in seen:
+        # Across runs, the text fingerprint identifies a finding. Within one run, two findings on
+        # identical-text lines are different findings, so the line number is part of that key.
+        if fp in already_posted or (fp, finding["line"]) in seen:
             plan.append(("skip", finding, fp))
             continue
-        seen.add(fp)
+        seen.add((fp, finding["line"]))
         on_diff = finding["line"] in diff_lines.get(finding["file"], set())
         plan.append(("inline" if on_diff else "summary", finding, fp))
     return plan
@@ -147,15 +165,48 @@ def api(method: str, path: str, token: str, body: dict[str, Any] | None = None) 
     return json.loads(text) if text else None
 
 
-def list_review_comments(token: str, repo: str, pr: int) -> list[dict[str, Any]]:
+def _list_all(token: str, path: str) -> list[dict[str, Any]]:
     comments: list[dict[str, Any]] = []
     page = 1
     while True:
-        batch = api("GET", f"/repos/{repo}/pulls/{pr}/comments?per_page=100&page={page}", token)
+        batch = api("GET", f"{path}?per_page=100&page={page}", token)
         comments += batch
         if len(batch) < 100:
             return comments
         page += 1
+
+
+def list_review_comments(token: str, repo: str, pr: int) -> list[dict[str, Any]]:
+    """Inline comments on diff lines."""
+    return _list_all(token, f"/repos/{repo}/pulls/{pr}/comments")
+
+
+def list_summary_comments(token: str, repo: str, pr: int) -> list[dict[str, Any]]:
+    """PR-level comments. Findings on lines outside the diff are posted here, so they must be read too."""
+    return _list_all(token, f"/repos/{repo}/issues/{pr}/comments")
+
+
+def posted_markers(comments: list[dict[str, Any]]) -> set[str]:
+    return {fp for fp in (marker_of(c.get("body", "")) for c in comments) if fp}
+
+
+def previous_entry(comment: dict[str, Any]) -> dict[str, Any] | None:
+    """Describe one earlier finding for the review prompt. Inline comments carry a path and line;
+    PR-level comments carry them in the first line of the body."""
+    fp = marker_of(comment.get("body", ""))
+    if not fp:
+        return None
+    if "path" in comment:
+        file, line = comment.get("path"), comment.get("line") or comment.get("original_line")
+    else:
+        header = SUMMARY_HEADER.match(comment.get("body", ""))
+        file, line = (header.group(1), int(header.group(2))) if header else (None, None)
+    return {
+        "file": file,
+        "line": line,
+        "fingerprint": fp,
+        "summary": comment["body"].split("\n\n")[0][:200],
+    }
 
 
 def pr_context() -> tuple[str, int, str]:
@@ -169,16 +220,8 @@ def pr_context() -> tuple[str, int, str]:
 def cmd_previous() -> int:
     token = os.environ["GITHUB_TOKEN"]
     repo, pr, _sha = pr_context()
-    posted = []
-    for comment in list_review_comments(token, repo, pr):
-        fp = marker_of(comment.get("body", ""))
-        if fp:
-            posted.append({
-                "file": comment.get("path"),
-                "line": comment.get("line") or comment.get("original_line"),
-                "fingerprint": fp,
-                "summary": comment["body"].split("\n\n")[0][:200],
-            })
+    comments = list_review_comments(token, repo, pr) + list_summary_comments(token, repo, pr)
+    posted = [entry for entry in (previous_entry(c) for c in comments) if entry]
     print(json.dumps({"previous_findings": posted}, indent=2))
     return 0
 
@@ -189,8 +232,8 @@ def cmd_post(review_path: str, diff_path: str) -> int:
     envelope = json.loads(Path(review_path).read_text(encoding="utf-8"))
     findings = parse_findings(envelope)
     diff_lines = parse_diff_lines(Path(diff_path).read_text(encoding="utf-8"))
-    posted = {marker_of(c.get("body", "")) for c in list_review_comments(token, repo, pr)}
-    plan = plan_posts(findings, {p for p in posted if p}, diff_lines, read_line_from_checkout)
+    comments = list_review_comments(token, repo, pr) + list_summary_comments(token, repo, pr)
+    plan = plan_posts(findings, posted_markers(comments), diff_lines, read_line_from_checkout)
 
     failures = 0
     for action, finding, fp in plan:
