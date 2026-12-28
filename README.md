@@ -13,7 +13,6 @@ Study workspace with exercises, notes, and project conventions.
 - [Study notes (Tried / Broke / Exam rule)](NOTES.md)
 - Exercises:
   - [ex1: Support agent](ex1-support-agent/README.md)
-  - [ex3: Extraction](ex3-extraction/README.md)
   - [ex2: Claude Code configuration](ex2-claude-config/README.md)
   - [ex3: Extraction](ex3-extraction/README.md)
   - [ex4: Research](ex4-research/README.md)

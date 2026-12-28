@@ -50,7 +50,7 @@ Forked pull requests are skipped. GitHub doesn't give forks the repository's sec
 
 ## Limits and cost
 
-- **Budget:** each review is capped at $0.50 with `--max-budget-usd`. The local run on the Exercise 3 commit cost about $0.01.
+- **Budget:** each review is capped at $0.50 with `--max-budget-usd`. Recent local dry runs cost between $0.01 and $0.05, depending on the diff size.
 - **Turns:** the workflow and `run.py` pass `--max-turns 4`. The installed CLI accepts the flag even though its `--help` text doesn't list it. The budget is the second limit on the run.
 - **Version:** the workflow pins Claude Code to `2.1.183`, the version installed here. If the install step fails, the pin is the first thing to check.
 - **Output location:** the posting script accepts the structured result in either of the places Claude Code may put it. The first live run will show which one is used.

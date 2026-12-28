@@ -6,7 +6,7 @@
 - Small functions, one job each
 
 ## Layout
-- Each exercise folder (`ex1-support-agent/`, `ex3-extraction/`, `ex4-research/`) has a `README.md` with the exercise steps and a `run.py` entry point.
+- Each exercise folder (`ex1-support-agent/`, `ex2-claude-config/`, `ex3-extraction/`, `ex4-research/`, `ex5-pr-review/`) has a `README.md` with the exercise steps and a `run.py` entry point.
 
 ## Secrets
 - Never commit secrets.
