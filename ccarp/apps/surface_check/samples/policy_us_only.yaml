@@ -1,0 +1,6 @@
+# Example policy for the contract-analysis case: US-only residency, and two features it needs.
+name: contract-analysis-us
+residency: us-only
+requires:
+  - tool_use
+  - prompt_caching
