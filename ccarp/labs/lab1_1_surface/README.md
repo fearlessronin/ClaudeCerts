@@ -1,0 +1,53 @@
+# Lab 1.1: surface and runtime
+
+Exam domain 1 (Solution Design and Architecture). The exam asks where Claude should run (the surface) and who runs the agent loop (the runtime), under limits such as data residency. This lab runs one contract agent on two surfaces and two runtimes, breaks a residency rule on purpose, and records what each choice gives and costs.
+
+## Steps
+
+1. **Check the config.** Confirm the three surfaces and their IDs in `ccarp/config.yaml`: `bedrock_us` (Haiku 4.5, `us.` profile, us-east-2), `anthropic_api` (Haiku 4.5), and `anthropic_us` (Haiku 5.5 with `inference_geo: us`). Check them against current docs.
+2. **Plan offline.** Run `python -m ccarp.labs.lab1_1_surface.run`. It prints each surface's residency verdict. No model is called.
+3. **Run the contract desk live** on each surface and runtime (`--live`). Each sample contract goes through the same flow, and the residency verdict is logged.
+4. **Probe the features** (`--live --probe`). One tiny request per feature per surface. The results go to `fixtures/feature_matrix.csv`.
+5. **Inject the global-profile fault** (`--fault global_profile`). The `us.` profile on Bedrock becomes `global.`. The guard should log VIOLATION. The call still goes through, because the guard only logs.
+6. **Inject the web-search fault** (`--live --fault feature_on_bedrock`). One web search call on Bedrock, with the error recorded.
+7. **Copy the evidence** into `fixtures/` (see below). Write the comparison in `fixtures/summary.md`.
+8. **Fill in the ADR.** `ccarp/docs/adr-001-surface.md` is an empty template. Write it yourself.
+
+## Commands
+
+```
+python -m ccarp.labs.lab1_1_surface.run                              # offline plan
+python -m ccarp.labs.lab1_1_surface.run --fault global_profile       # offline, shows the violation
+python -m ccarp.labs.lab1_1_surface.run --live                       # desk on every surface and runtime
+python -m ccarp.labs.lab1_1_surface.run --live --probe               # plus the feature probe
+python -m ccarp.labs.lab1_1_surface.run --live --fault feature_on_bedrock
+python -m pytest -q ccarp/labs/lab1_1_surface
+```
+
+`--budget-usd` (default $0.50) stops a run when estimated spend passes it. `anthropic_us` is skipped while its price is null in `config.yaml`.
+
+## Credentials
+
+- `ANTHROPIC_API_KEY`: in `.env`, which is gitignored. Needed for `anthropic_api` and `anthropic_us`.
+- Bedrock: an AWS profile, named by `AWS_PROFILE` (default `default`), with access to Bedrock in us-east-2. Keys stay in your AWS profile. Nothing is written to this repo.
+
+## Evidence (committed)
+
+- `fixtures/healthy/`: one healthy run's JSONL trace.
+- `fixtures/fault-global_profile/` and `fixtures/fault-feature_on_bedrock/`: one run per fault.
+- `fixtures/feature_matrix.csv`: the probe results.
+- `fixtures/summary.md`: a comparison of the runs.
+
+Before committing fixtures, check that they hold no keys, account IDs or ARNs. Probe errors are scrubbed automatically, but check anyway.
+
+## Done when
+
+- [ ] Offline tests pass: `python -m pytest -q ccarp`.
+- [ ] The offline plan shows PASS for `bedrock_us` and `anthropic_us`, and VIOLATION for `anthropic_api`, under `us-only`.
+- [ ] `--fault global_profile` logs a VIOLATION for `bedrock_us` in its trace.
+- [ ] A live run completes on `bedrock_us` and `anthropic_api` for both runtimes, or the error is recorded with its cause.
+- [ ] `fixtures/feature_matrix.csv` has a row for every feature on every live surface, with `supported`, `error`, `not_observed` or `not_tested`.
+- [ ] `fixtures/` holds the healthy run, one run per fault, and `summary.md`. No keys, account IDs or ARNs.
+- [ ] `config.yaml` feature table updated by hand from the matrix.
+
+Left for me: adding an eu-only residency policy, and writing `docs/adr-001-surface.md`.
