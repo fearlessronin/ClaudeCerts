@@ -8,7 +8,7 @@ Each lab is an exam domain turned into a small tool and a runnable exercise. Lab
 
 | Lab | Folder | Tool | Exam domain | Status |
 |-----|--------|------|-------------|--------|
-| 1.1 | `labs/lab1_1_surface/` | `apps/surface_check` | 1. Solution Design and Architecture | in progress |
+| 1.1 | `labs/lab1_1_surface/` | `apps/surface_check` | 1. Solution Design and Architecture | live results in; ADR pending |
 | 2.1 | `labs/lab2_1_tokens/` | `apps/token_meter` | 2. Claude Models, Prompting, and Context Engineering | not started |
 | 3.1 | `labs/lab3_1_reliability/` | `apps/safe_caller` | 3. Integration | not started |
 | 3.2 | `labs/lab3_2_retrieval/` | `apps/doc_search` | 3. Integration | not started |
@@ -17,6 +17,15 @@ Each lab is an exam domain turned into a small tool and a runnable exercise. Lab
 | 5.1 | `labs/lab5_1_guardrails/` | `apps/agent_guard` | 5. Governance, Safety, and Risk Management | not started |
 | 6.1 | `labs/lab6_1_handoff/` | `apps/handoff_kit` | 6. Stakeholder Communication and Lifecycle Management | not started |
 | 7.1 | `labs/lab7_1_packaging/` | Claude Code plugin | 7. Developer Productivity and Operational Enablement | not started |
+
+## Results
+
+Lab 1.1 (surface and runtime), live on 31 Dec 2026:
+
+- [Summary of the runs and what each result shows](labs/lab1_1_surface/fixtures/summary.md)
+- [Feature matrix: Bedrock and Anthropic API, feature by feature](labs/lab1_1_surface/fixtures/feature_matrix.csv)
+- Traces: [healthy](labs/lab1_1_surface/fixtures/healthy/run.jsonl), [global profile fault](labs/lab1_1_surface/fixtures/fault-global_profile/run.jsonl), [web search fault](labs/lab1_1_surface/fixtures/fault-feature_on_bedrock/run.jsonl)
+- Lab notes: [Tried / Broke / Exam rule](NOTES.md)
 
 ## Layout
 

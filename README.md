@@ -12,6 +12,7 @@ Labs for the Professional exam (CCAR-P), in `ccarp/`, with their own conventions
 - [Professional labs and lab map](ccarp/README.md)
 - [Professional project conventions](ccarp/CLAUDE.md)
 - [Professional study notes (Tried / Broke / Exam rule)](ccarp/NOTES.md)
+- [Lab 1.1 results (live Bedrock and Anthropic API)](ccarp/labs/lab1_1_surface/fixtures/summary.md)
 
 </details>
 
