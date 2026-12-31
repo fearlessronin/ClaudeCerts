@@ -1,0 +1,75 @@
+"""Load the lab config and turn it into small typed settings objects."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import yaml
+from dotenv import load_dotenv
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_CONFIG = Path(__file__).resolve().parents[1] / "config.yaml"
+
+
+def load_env(path: Path = REPO_ROOT / ".env") -> None:
+    """Load .env into the environment, if it exists. Values are never printed."""
+    load_dotenv(path, override=False)
+
+
+@dataclass(frozen=True)
+class Price:
+    input: float
+    output: float
+
+
+@dataclass(frozen=True)
+class Surface:
+    name: str
+    provider: str  # "bedrock" or "anthropic"
+    region: str | None
+    model_id: str
+    inference_geo: str | None
+    price: Price | None
+    aws_profile: str | None = None
+
+
+@dataclass(frozen=True)
+class Policy:
+    name: str
+
+
+def load_config(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
+    with path.open(encoding="utf-8") as handle:
+        data = yaml.safe_load(handle)
+    if not isinstance(data, dict):
+        raise TypeError(f"{path} must hold a mapping at the top level")
+    return data
+
+
+def load_surface(config: dict[str, Any], name: str) -> Surface:
+    raw = config["surfaces"].get(name)
+    if raw is None:
+        known = ", ".join(sorted(config["surfaces"]))
+        raise KeyError(f"unknown surface {name!r}; configured: {known}")
+    price = raw.get("price")
+    # AWS_PROFILE is read from the environment, never stored in the config.
+    profile = os.environ.get("AWS_PROFILE") if raw["provider"] == "bedrock" else None
+    return Surface(
+        name=name,
+        provider=raw["provider"],
+        region=raw.get("region"),
+        model_id=raw["model_id"],
+        inference_geo=raw.get("inference_geo"),
+        price=Price(price["input"], price["output"]) if price else None,
+        aws_profile=profile or ("default" if raw["provider"] == "bedrock" else None),
+    )
+
+
+def load_policy(config: dict[str, Any], name: str) -> Policy:
+    if name not in config["policies"]:
+        known = ", ".join(sorted(config["policies"]))
+        raise KeyError(f"unknown residency policy {name!r}; configured: {known}")
+    return Policy(name=name)

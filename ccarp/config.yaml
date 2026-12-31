@@ -1,0 +1,47 @@
+# Model IDs, regions, prices and feature notes live here, never in code.
+# Check every ID and price against current Anthropic and AWS docs before a live run.
+# Prices are USD per million tokens. A null price means unknown: live runs skip that surface.
+
+surfaces:
+  bedrock_us:
+    provider: bedrock
+    region: us-east-2
+    # "us." is a cross-region inference profile. It can route to us-east-1, us-east-2 or us-west-2.
+    model_id: us.anthropic.claude-haiku-4-5-20251001-v1:0
+    inference_geo: null
+    price: {input: 1.00, output: 5.00}   # verify against current Bedrock pricing
+
+  anthropic_api:
+    provider: anthropic
+    region: null
+    model_id: claude-haiku-4-5-20251001
+    inference_geo: null                  # Haiku 4.5 does not take inference_geo; default routing is global
+    price: {input: 1.00, output: 5.00}   # verify against current pricing
+
+  anthropic_us:
+    provider: anthropic
+    region: null
+    model_id: claude-haiku-5-5
+    inference_geo: us                    # needs a 4.6 or later model
+    price: null                          # not set yet; live runs skip this surface until it is
+
+# Agent runtimes. "messages_loop" is a hand-written Messages API loop.
+# "agent_sdk" is the Claude Agent SDK, which runs the loop for you.
+runtimes: [messages_loop, agent_sdk]
+
+# Residency policies. The guard logs PASS or VIOLATION against these. It never blocks.
+policies:
+  us-only: {}
+  none: {}
+
+# Feature support by provider, from docs at the time of writing. After a live probe,
+# update these by hand from labs/lab1_1_surface/fixtures/feature_matrix.csv. Nothing overwrites them.
+features:
+  tool_use: {bedrock: supported, anthropic: supported}
+  prompt_caching: {bedrock: supported, anthropic: supported}
+  structured_output: {bedrock: unverified, anthropic: unverified}
+  extended_thinking: {bedrock: supported, anthropic: supported}
+  batches: {bedrock: unverified, anthropic: supported}
+  files: {bedrock: unsupported, anthropic: supported}
+  web_search: {bedrock: unsupported, anthropic: supported}
+  citations: {bedrock: unverified, anthropic: supported}
