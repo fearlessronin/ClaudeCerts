@@ -8,7 +8,7 @@ Each lab is an exam domain turned into a small tool and a runnable exercise. Lab
 
 | Lab | Folder | Tool | Exam domain | Status |
 |-----|--------|------|-------------|--------|
-| 1.1 | `labs/lab1_1_surface/` | `apps/surface_check` | 1. Solution Design and Architecture | live results in; ADR pending |
+| 1.1 | `labs/lab1_1_surface/` | `apps/surface_check` | 1. Solution Design and Architecture | live results in; ADR 001 drafted for review |
 | 2.1 | `labs/lab2_1_tokens/` | `apps/token_meter` | 2. Claude Models, Prompting, and Context Engineering | not started |
 | 3.1 | `labs/lab3_1_reliability/` | `apps/safe_caller` | 3. Integration | not started |
 | 3.2 | `labs/lab3_2_retrieval/` | `apps/doc_search` | 3. Integration | not started |
