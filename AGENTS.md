@@ -1,0 +1,10 @@
+# Agent instructions
+
+The project rules live in CLAUDE.md, so that every coding agent shares one copy.
+
+- Before any work, read `CLAUDE.md`.
+- Before work under `ccarp/`, also read `ccarp/CLAUDE.md`.
+- Before editing a file, read each file in `.claude/rules/` whose `paths` match it.
+- Never read or print `.env`. Never run `git push`; the owner pushes.
+- After editing Python files, run `ruff check` on them. Claude Code does this with
+  a hook, but other agents must run it themselves.

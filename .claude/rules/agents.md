@@ -2,6 +2,8 @@
 paths:
   - "ex1-support-agent/**"
   - "ex4-research/**"
+  - "ccarp/core/**"
+  - "ccarp/apps/**"
 ---
 
 # Agent loop rules

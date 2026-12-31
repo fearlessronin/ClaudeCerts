@@ -4,8 +4,19 @@ Repo for organizing and collecting Claude certification study work.
 
 Each cert has its own section below. Click a cert to expand or collapse it.
 
-<details open>
-<summary><strong>Claude Certified Architect – Foundations</strong> (current)</summary>
+<details>
+<summary><strong>Claude Certified Architect – Professional</strong> (current)</summary>
+
+Labs for the Professional exam (CCAR-P), in `ccarp/`, with their own conventions.
+
+- [Professional labs and lab map](ccarp/README.md)
+- [Professional project conventions](ccarp/CLAUDE.md)
+- [Professional study notes (Tried / Broke / Exam rule)](ccarp/NOTES.md)
+
+</details>
+
+<details>
+<summary><strong>Claude Certified Architect – Foundations</strong> (complete)</summary>
 
 Study workspace with exercises, notes, and project conventions.
 
@@ -23,6 +34,6 @@ Study workspace with exercises, notes, and project conventions.
 <details>
 <summary><strong>Other certs</strong> (add new certs here)</summary>
 
-No other certs yet. When you start one, copy the section above, rename it, and link its folder or notes.
+No other certs yet. When you start one, copy a section above, rename it, and link its folder or notes.
 
 </details>
