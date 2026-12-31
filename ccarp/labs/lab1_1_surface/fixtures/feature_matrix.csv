@@ -1,12 +1,12 @@
 feature,surface,status,detail
-tool_use,bedrock_us,error,ProfileNotFound: The config profile (default) could not be found
-prompt_caching,bedrock_us,error,ProfileNotFound: The config profile (default) could not be found
+tool_use,bedrock_us,supported,tool_use block returned
+prompt_caching,bedrock_us,supported,second call read 7200 cached tokens
 structured_output,bedrock_us,not_tested,this SDK's messages.create has no output_format parameter
-extended_thinking,bedrock_us,error,ProfileNotFound: The config profile (default) could not be found
+extended_thinking,bedrock_us,supported,thinking block returned
 batches,bedrock_us,error,AnthropicError: The Batch API is not supported in Bedrock yet
 files,bedrock_us,not_tested,client has no beta.files resource
-web_search,bedrock_us,error,ProfileNotFound: The config profile (default) could not be found
-citations,bedrock_us,error,ProfileNotFound: The config profile (default) could not be found
+web_search,bedrock_us,error,"BadRequestError: Error code: 400 - {'message': ""tools.0: Input tag 'web_search_20250305' found using 'type' does not match any of the expected tags: 'bash_20250124', 'browser_toolset_20260801', 'computer_toolset_20260801', 'custom', 'memory_20250818', 'text_editor_20250124', 'text_editor_20250429', "
+citations,bedrock_us,supported,citation returned
 tool_use,anthropic_api,supported,tool_use block returned
 prompt_caching,anthropic_api,supported,second call read 7200 cached tokens
 structured_output,anthropic_api,not_tested,this SDK's messages.create has no output_format parameter

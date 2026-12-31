@@ -2,3 +2,4 @@
 anthropic[bedrock]>=1.0,<2
 pyyaml>=6.0
 pytest>=8.0
+botocore[crt]>=1.34
