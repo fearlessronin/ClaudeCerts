@@ -1,0 +1,8 @@
+MASTER SERVICES AGREEMENT (SYNTHETIC EXAMPLE)
+
+Counterparty: Acme Corp
+Effective date: 2026-03-01
+
+1. Term and termination. Either party may end this agreement on 60 days' written notice.
+
+2. Liability. Each party's total liability under this agreement is capped at USD 250,000.

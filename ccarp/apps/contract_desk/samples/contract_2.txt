@@ -1,0 +1,7 @@
+SERVICE ORDER (SYNTHETIC EXAMPLE)
+
+Customer: Globex Ltd
+Start date: 2026-06-15
+
+Services: twelve months of hosted support, billed monthly.
+No termination or liability terms are stated in this order.

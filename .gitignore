@@ -5,4 +5,5 @@ __pycache__/
 ex4-research/runs/
 ex3-extraction/runs/
 ccarp/labs/*/runs/
+ccarp/apps/*/runs/
 .claude/settings.local.json
