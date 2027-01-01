@@ -1,4 +1,4 @@
-# Prerequisites
+# Project prerequisites
 
 Everything you need before running the CCAR-P labs live. Offline runs and the tests need only Python and the install step.
 

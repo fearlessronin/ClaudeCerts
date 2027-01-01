@@ -4,7 +4,7 @@ Hands-on labs for the Professional exam (CCAR-P). The rules are in [CLAUDE.md](C
 
 Each lab is an exam domain turned into a small tool and a runnable exercise. Lab folders are created when the lab starts.
 
-**Before you run anything live, read [PREREQUISITES.md](PREREQUISITES.md)**: Python setup, the Anthropic API key, and the AWS Bedrock setup that Lab 1.1 needs.
+**Project prerequisites:** read [PREREQUISITES.md](PREREQUISITES.md) before you run anything live: Python setup, the Anthropic API key, and the AWS Bedrock setup that Lab 1.1 needs.
 
 ## Labs
 

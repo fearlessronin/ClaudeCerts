@@ -26,6 +26,7 @@ Study workspace with exercises, notes, and project conventions.
 Study workspace with labs, notes, and project conventions. Labs live in `ccarp/`.
 
 - [Project conventions](ccarp/CLAUDE.md)
+- [Project prerequisites (Python, API key, AWS Bedrock setup)](ccarp/PREREQUISITES.md)
 - [Study notes (Tried / Broke / Exam rule)](ccarp/NOTES.md)
 - [Lab map and status](ccarp/README.md)
 - Labs:
