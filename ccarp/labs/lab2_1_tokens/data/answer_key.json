@@ -1,0 +1,202 @@
+[
+  {
+    "id": "contract_01",
+    "file": "contracts/contract_01.txt",
+    "counterparty": "Northwind Supply Co.",
+    "effective_date": "2026-03-01",
+    "termination_clause": "Either party may end this agreement on 60 days' written notice.",
+    "notice_days": 60,
+    "liability_cap": 250000,
+    "risk_level": "low"
+  },
+  {
+    "id": "contract_02",
+    "file": "contracts/contract_02.txt",
+    "counterparty": "Harbor Logistics LLC",
+    "effective_date": "2026-03-15",
+    "termination_clause": "Either party may terminate this agreement on thirty (30) days' written notice.",
+    "notice_days": 30,
+    "liability_cap": 400000,
+    "risk_level": "medium"
+  },
+  {
+    "id": "contract_03",
+    "file": "contracts/contract_03.txt",
+    "counterparty": "Crestline Components Inc.",
+    "effective_date": "2026-05-01",
+    "termination_clause": "Either party may terminate on one month's notice to the other.",
+    "notice_days": 30,
+    "liability_cap": 1200000,
+    "risk_level": "high"
+  },
+  {
+    "id": "contract_04",
+    "file": "contracts/contract_04.txt",
+    "counterparty": "Bluewater Analytics Ltd",
+    "effective_date": "2026-02-14",
+    "termination_clause": "Either party may end this agreement on ninety (90) days' written notice.",
+    "notice_days": 90,
+    "liability_cap": 400000,
+    "risk_level": "low"
+  },
+  {
+    "id": "contract_05",
+    "file": "contracts/contract_05.txt",
+    "counterparty": "Granite Peak Hosting",
+    "effective_date": "2025-11-20",
+    "termination_clause": "Either party may terminate on three months' notice.",
+    "notice_days": 90,
+    "liability_cap": 850000,
+    "risk_level": "low"
+  },
+  {
+    "id": "contract_06",
+    "file": "contracts/contract_06.txt",
+    "counterparty": "Delta Fleet Services",
+    "effective_date": null,
+    "termination_clause": "Either party may terminate on 45 days' written notice.",
+    "notice_days": 45,
+    "liability_cap": null,
+    "risk_level": "high"
+  },
+  {
+    "id": "contract_07",
+    "file": "contracts/contract_07.txt",
+    "counterparty": "Eastgate Consulting Group",
+    "effective_date": "2026-09-01",
+    "termination_clause": "Either party may end this agreement at any time by giving notice.",
+    "notice_days": null,
+    "liability_cap": 90000,
+    "risk_level": "medium"
+  },
+  {
+    "id": "contract_08",
+    "file": "contracts/contract_08.txt",
+    "counterparty": "Fernhill Labs",
+    "effective_date": "2026-03-10",
+    "termination_clause": "Either party may terminate on thirty (30) days' notice.",
+    "notice_days": 30,
+    "liability_cap": null,
+    "risk_level": "high"
+  },
+  {
+    "id": "contract_09",
+    "file": "contracts/contract_09.txt",
+    "counterparty": "Kestrel Media Holdings Ltd",
+    "effective_date": "2025-12-01",
+    "termination_clause": "The Customer may terminate on two weeks' notice.",
+    "notice_days": 14,
+    "liability_cap": 75000,
+    "risk_level": "medium"
+  },
+  {
+    "id": "contract_10",
+    "file": "contracts/contract_10.txt",
+    "counterparty": "Juniper Field Services",
+    "effective_date": "2026-04-04",
+    "termination_clause": "Either party may terminate on 45 days' written notice.",
+    "notice_days": 45,
+    "liability_cap": 300000,
+    "risk_level": "low"
+  },
+  {
+    "id": "contract_11",
+    "file": "contracts/contract_11.txt",
+    "counterparty": "Ironbridge Systems",
+    "effective_date": "2026-06-30",
+    "termination_clause": "Ironbridge may terminate for convenience on thirty days' notice. The Customer may not terminate for convenience during the initial term.",
+    "notice_days": 30,
+    "liability_cap": 60000,
+    "risk_level": "medium"
+  },
+  {
+    "id": "contract_12",
+    "file": "contracts/contract_12.txt",
+    "counterparty": "Summit Freight Partners",
+    "effective_date": null,
+    "termination_clause": "Either party may terminate on 60 days' notice.",
+    "notice_days": 60,
+    "liability_cap": 500000,
+    "risk_level": "low"
+  },
+  {
+    "id": "contract_13",
+    "file": "contracts/contract_13.txt",
+    "counterparty": "Pioneer Print Works",
+    "effective_date": "2026-07-01",
+    "termination_clause": "Either party may terminate on 90 days' notice.",
+    "notice_days": 90,
+    "liability_cap": null,
+    "risk_level": "high"
+  },
+  {
+    "id": "contract_14",
+    "file": "contracts/contract_14.txt",
+    "counterparty": "Redwood Data Services",
+    "effective_date": "2026-05-08",
+    "termination_clause": "Either party may terminate on 30 days' notice.",
+    "notice_days": 30,
+    "liability_cap": 2000000,
+    "risk_level": "high"
+  },
+  {
+    "id": "contract_15",
+    "file": "contracts/contract_15.txt",
+    "counterparty": "Lakeshore Facilities",
+    "effective_date": "2026-02-02",
+    "termination_clause": "Either party may terminate on two (2) weeks' notice.",
+    "notice_days": 14,
+    "liability_cap": 120000,
+    "risk_level": "medium"
+  },
+  {
+    "id": "contract_16",
+    "file": "contracts/contract_16.txt",
+    "counterparty": "Oakline Consulting",
+    "effective_date": "2026-03-15",
+    "termination_clause": "Either party may terminate on one year's notice.",
+    "notice_days": 365,
+    "liability_cap": 700000,
+    "risk_level": "low"
+  },
+  {
+    "id": "contract_17",
+    "file": "contracts/contract_17.txt",
+    "counterparty": "Maple Ridge Transport",
+    "effective_date": "2026-08-20",
+    "termination_clause": null,
+    "notice_days": null,
+    "liability_cap": 1500000,
+    "risk_level": "high"
+  },
+  {
+    "id": "contract_18",
+    "file": "contracts/contract_18.txt",
+    "counterparty": "Copperfield Legal Services",
+    "effective_date": "2026-06-05",
+    "termination_clause": "Either party may terminate on 60 days' notice.",
+    "notice_days": 60,
+    "liability_cap": 350000,
+    "risk_level": "low"
+  },
+  {
+    "id": "contract_19",
+    "file": "contracts/contract_19.txt",
+    "counterparty": "Silverline Catering",
+    "effective_date": "2026-10-01",
+    "termination_clause": "Either party may terminate on 30 days' notice.",
+    "notice_days": 30,
+    "liability_cap": 180000,
+    "risk_level": "medium"
+  },
+  {
+    "id": "contract_20",
+    "file": "contracts/contract_20.txt",
+    "counterparty": "Tidewater Equipment Leasing",
+    "effective_date": null,
+    "termination_clause": "Either party may terminate on 120 days' notice.",
+    "notice_days": 120,
+    "liability_cap": 95000,
+    "risk_level": "low"
+  }
+]

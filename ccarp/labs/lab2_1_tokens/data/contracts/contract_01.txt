@@ -1,0 +1,6 @@
+SERVICES AGREEMENT (synthetic, for study only)
+Between Meridian Shared Services Ltd ("the Company") and Northwind Supply Co. ("the Counterparty").
+
+The agreement takes effect on 1 March 2026.
+Either party may end this agreement on 60 days' written notice.
+Each party's total liability is limited to USD 250,000.

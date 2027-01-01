@@ -81,6 +81,29 @@ def _read_price(raw: dict[str, Any]) -> Price:
     )
 
 
+@dataclass(frozen=True)
+class Model:
+    name: str
+    model_id: str
+    price: Price
+    min_cache_tokens: int  # a shorter prefix is never cached
+    effort: str | None  # sent as output_config.effort; None means not sent
+
+    def as_surface(self) -> Surface:
+        """The same model as an Anthropic API surface with global routing, for the shared client."""
+        return Surface(name=self.name, provider="anthropic", region=None, model_id=self.model_id,
+                       inference_geo=None, price=self.price)
+
+
+def load_model(config: dict[str, Any], name: str) -> Model:
+    raw = config.get("models", {}).get(name)
+    if raw is None:
+        known = ", ".join(sorted(config.get("models", {})))
+        raise KeyError(f"unknown model {name!r}; configured: {known}")
+    return Model(name=name, model_id=raw["model_id"], price=_read_price(raw["price"]),
+                 min_cache_tokens=int(raw["min_cache_tokens"]), effort=raw.get("effort"))
+
+
 def load_policy(config: dict[str, Any], name: str) -> Policy:
     if name not in config["policies"]:
         known = ", ".join(sorted(config["policies"]))
