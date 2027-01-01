@@ -23,6 +23,8 @@ def load_env(path: Path = REPO_ROOT / ".env") -> None:
 class Price:
     input: float
     output: float
+    cache_write: float = 0.0  # 5-minute cache write, per million tokens
+    cache_read: float = 0.0  # cache read, per million tokens
 
 
 @dataclass(frozen=True)
@@ -34,6 +36,7 @@ class Surface:
     inference_geo: str | None
     price: Price | None
     aws_profile: str | None = None
+    price_multiplier: float = 1.0  # for example 1.1 for inference_geo "us"
 
 
 @dataclass(frozen=True)
@@ -63,8 +66,18 @@ def load_surface(config: dict[str, Any], name: str) -> Surface:
         region=raw.get("region"),
         model_id=raw["model_id"],
         inference_geo=raw.get("inference_geo"),
-        price=Price(price["input"], price["output"]) if price else None,
+        price=_read_price(price) if price else None,
         aws_profile=profile or ("default" if raw["provider"] == "bedrock" else None),
+        price_multiplier=float(raw.get("price_multiplier", 1.0)),
+    )
+
+
+def _read_price(raw: dict[str, Any]) -> Price:
+    return Price(
+        input=float(raw["input"]),
+        output=float(raw["output"]),
+        cache_write=float(raw.get("cache_write", 0.0)),
+        cache_read=float(raw.get("cache_read", 0.0)),
     )
 
 

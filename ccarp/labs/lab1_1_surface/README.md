@@ -27,6 +27,7 @@ python -m ccarp.labs.lab1_1_surface.run --fault global_profile       # offline, 
 python -m ccarp.labs.lab1_1_surface.run --live                       # desk on every surface and runtime
 python -m ccarp.labs.lab1_1_surface.run --live --probe               # plus the feature probe
 python -m ccarp.labs.lab1_1_surface.run --live --fault feature_on_bedrock
+python -m ccarp.labs.lab1_1_surface.run --live --probe --feature structured_output --surfaces bedrock_us anthropic_api   # one feature only
 python -m pytest -q ccarp/labs/lab1_1_surface
 ```
 

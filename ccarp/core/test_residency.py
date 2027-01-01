@@ -75,8 +75,16 @@ def test_global_profile_is_a_violation_under_eu_only() -> None:
     assert not check_residency(bedrock("global.anthropic.x", region="eu-west-1"), EU_ONLY).ok
 
 
-def test_anthropic_inference_geo_eu_passes_under_eu_only() -> None:
-    assert check_residency(anthropic("eu"), EU_ONLY).ok
+def test_anthropic_api_has_no_eu_route_even_with_inference_geo_eu() -> None:
+    verdict = check_residency(anthropic("eu"), EU_ONLY)
+    assert not verdict.ok
+    assert verdict.reason == "the Anthropic API has no EU inference_geo"
+
+
+def test_anthropic_api_unset_inference_geo_is_a_violation_under_eu_only() -> None:
+    verdict = check_residency(anthropic(None, model_id="claude-haiku-4-5-20251001"), EU_ONLY)
+    assert not verdict.ok
+    assert verdict.reason == "the Anthropic API has no EU inference_geo"
 
 
 def test_anthropic_inference_geo_us_is_a_violation_under_eu_only() -> None:

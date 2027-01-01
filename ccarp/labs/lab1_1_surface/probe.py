@@ -17,7 +17,7 @@ from typing import Any
 
 from ccarp.core.client import request_extras
 from ccarp.core.config import Surface
-from ccarp.core.cost import estimate_cost
+from ccarp.core.cost import estimate_cost, usage_tokens
 from ccarp.core.trace import Trace
 
 # About 6,000 tokens, so it clears Haiku 4.5's 4,096-token minimum for caching.
@@ -43,8 +43,9 @@ def scrub(text: str) -> str:
 def _cost(surface: Surface, usage: Any) -> float:
     if surface.price is None or usage is None:
         return 0.0
-    return estimate_cost(surface.price, getattr(usage, "input_tokens", 0) or 0,
-                         getattr(usage, "output_tokens", 0) or 0)
+    tokens = usage_tokens(usage)
+    return estimate_cost(surface.price, tokens["input_tokens"], tokens["output_tokens"],
+                         tokens["cache_write_tokens"], tokens["cache_read_tokens"], surface.price_multiplier)
 
 
 def _run(feature: str, surface: Surface, trace: Trace, action: Callable[[], Row]) -> Row:
@@ -90,15 +91,17 @@ def probe_prompt_caching(client: Any, surface: Surface, trace: Trace) -> Row:
 
 
 def probe_structured_output(client: Any, surface: Surface, trace: Trace) -> Row:
-    if "output_format" not in inspect.signature(client.messages.create).parameters:
+    # The installed SDK takes the schema in output_config.format (output_format is the older, deprecated name).
+    if "output_config" not in inspect.signature(client.messages.create).parameters:
         return Row("structured_output", surface.name, "not_tested",
-                   "this SDK's messages.create has no output_format parameter")
+                   "this SDK's messages.create has no output_config parameter")
 
     def action() -> Row:
         schema = {"type": "object", "properties": {"ok": {"type": "boolean"}},
                   "required": ["ok"], "additionalProperties": False}
         response = client.messages.create(
-            model=surface.model_id, max_tokens=32, output_format={"type": "json_schema", "schema": schema},
+            model=surface.model_id, max_tokens=32,
+            output_config={"format": {"type": "json_schema", "schema": schema}},
             messages=[{"role": "user", "content": "Return ok true."}], **request_extras(surface))
         text = "".join(getattr(block, "text", "") for block in response.content)
         return Row("structured_output", surface.name, "supported" if '"ok"' in text else "not_observed",
@@ -187,5 +190,9 @@ PROBES: list[Callable[[Any, Surface, Trace], Row]] = [
 ]
 
 
-def run_all_probes(client: Any, surface: Surface, trace: Trace) -> list[Row]:
-    return [probe(client, surface, trace) for probe in PROBES]
+def run_all_probes(client: Any, surface: Surface, trace: Trace, only: str | None = None) -> list[Row]:
+    """Run every probe, or only the one named by `only` (for example "structured_output")."""
+    chosen = [probe for probe in PROBES if only is None or probe.__name__ == f"probe_{only}"]
+    if only is not None and not chosen:
+        raise ValueError(f"unknown feature {only!r}; choose from {[p.__name__[6:] for p in PROBES]}")
+    return [probe(client, surface, trace) for probe in chosen]

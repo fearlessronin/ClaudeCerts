@@ -9,23 +9,28 @@ surfaces:
     # "us." is a cross-region inference profile. It can route to us-east-1, us-east-2 or us-west-2.
     model_id: us.anthropic.claude-haiku-4-5-20251001-v1:0
     inference_geo: null
-    price: {input: 1.00, output: 5.00}   # verify against current Bedrock pricing
+    # Cache prices are the Anthropic API figures, not yet checked on the Bedrock page (which did not load).
+    # The Bedrock regional premium is not applied: its size is unverified.
+    price: {input: 1.00, output: 5.00, cache_write: 1.25, cache_read: 0.10}
+    price_multiplier: 1.0
 
   anthropic_api:
     provider: anthropic
     region: null
     model_id: claude-haiku-4-5-20251001
     inference_geo: null                  # Haiku 4.5 does not take inference_geo; default routing is global
-    price: {input: 1.00, output: 5.00}   # verify against current pricing
+    # Checked 2027-01-01 against platform.claude.com/docs/en/about-claude/pricing (via a fetch, not a browser).
+    price: {input: 1.00, output: 5.00, cache_write: 1.25, cache_read: 0.10}
 
   anthropic_us:
     provider: anthropic
     region: null
     model_id: claude-haiku-5-5
     inference_geo: us                    # needs a 4.6 or later model
-    # Price from third-party sites citing Anthropic's pricing (not checked on the official page).
-    # Base rate for prompts up to 100K tokens; above 100K it is $0.50 in / $2.50 out. Verify before a live run.
-    price: {input: 0.10, output: 0.50}
+    # Checked 2027-01-01 against platform.claude.com/docs/en/about-claude/pricing.
+    # Prices for prompts up to 100K tokens. Over 100K the rates are higher ($0.50 in, $2.50 out), not modelled here.
+    price: {input: 0.10, output: 0.50, cache_write: 0.125, cache_read: 0.01}
+    price_multiplier: 1.1  # inference_geo "us" costs 1.1x on every token price (data-residency page)
 
 # Agent runtimes. "messages_loop" is a hand-written Messages API loop.
 # "agent_sdk" is the Claude Agent SDK, which runs the loop for you.
@@ -43,7 +48,7 @@ policies:
 features:
   tool_use: {bedrock: supported, anthropic: supported}
   prompt_caching: {bedrock: supported, anthropic: supported}
-  structured_output: {bedrock: not_tested, anthropic: not_tested}
+  structured_output: {bedrock: not_tested, anthropic: supported}
   extended_thinking: {bedrock: supported, anthropic: supported}
   batches: {bedrock: error, anthropic: supported}
   files: {bedrock: not_tested, anthropic: supported}

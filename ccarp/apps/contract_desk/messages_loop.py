@@ -8,6 +8,7 @@ from typing import Any
 from ccarp.apps.contract_desk.tools import TOOL_SCHEMAS, RecordStore, run_tool
 from ccarp.core.client import request_extras
 from ccarp.core.config import Surface
+from ccarp.core.cost import estimate_cost, usage_tokens
 from ccarp.core.trace import Trace
 
 MAX_ITERATIONS = 8  # the guard: the loop cannot run forever
@@ -23,7 +24,7 @@ def run_messages_loop(
     trace: Trace,
 ) -> dict[str, Any]:
     messages: list[dict[str, Any]] = [{"role": "user", "content": user_text}]
-    usage = {"input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 0}
+    usage = {"input_tokens": 0, "output_tokens": 0, "cache_write_tokens": 0, "cache_read_tokens": 0}
     tool_log: list[str] = []
 
     for iteration in range(1, MAX_ITERATIONS + 1):
@@ -37,11 +38,14 @@ def run_messages_loop(
             **request_extras(surface),
         )
         latency = round(time.perf_counter() - started, 3)
-        _add_usage(usage, response)
+        call = usage_tokens(getattr(response, "usage", None))
+        for key, value in call.items():
+            usage[key] += value
         trace.write({
             "event": "model_call", "runtime": "messages_loop", "provider": surface.provider,
             "region": surface.region, "model": surface.model_id, "iteration": iteration,
             "latency_s": latency, "stop_reason": response.stop_reason,
+            **call, "cost_usd": _call_cost(surface, call),
         })
 
         # Branch on stop_reason, never on the text of the response.
@@ -75,13 +79,11 @@ def _run_tool_blocks(response: Any, store: RecordStore, trace: Trace, tool_log: 
     return results
 
 
-def _add_usage(total: dict[str, int], response: Any) -> None:
-    usage = getattr(response, "usage", None)
-    if usage is None:
-        return
-    total["input_tokens"] += getattr(usage, "input_tokens", 0) or 0
-    total["output_tokens"] += getattr(usage, "output_tokens", 0) or 0
-    total["cache_read_input_tokens"] += getattr(usage, "cache_read_input_tokens", 0) or 0
+def _call_cost(surface: Surface, call: dict[str, int]) -> float | None:
+    if surface.price is None:
+        return None
+    return estimate_cost(surface.price, call["input_tokens"], call["output_tokens"],
+                         call["cache_write_tokens"], call["cache_read_tokens"], surface.price_multiplier)
 
 
 def _result(response: Any, usage: dict[str, int], tool_log: list[str], iteration: int, stop_reason: str) -> dict[str, Any]:

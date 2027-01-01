@@ -87,4 +87,11 @@ def _cost(surface: Surface, outcome: dict[str, Any]) -> float | None:
     usage = outcome.get("usage") or {}
     if surface.price is None:
         return None
-    return estimate_cost(surface.price, int(usage.get("input_tokens", 0)), int(usage.get("output_tokens", 0)))
+    return estimate_cost(
+        surface.price,
+        int(usage.get("input_tokens", 0)),
+        int(usage.get("output_tokens", 0)),
+        int(usage.get("cache_write_tokens", 0)),
+        int(usage.get("cache_read_tokens", 0)),
+        surface.price_multiplier,
+    )

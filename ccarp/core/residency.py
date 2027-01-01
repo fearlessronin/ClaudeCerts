@@ -48,6 +48,9 @@ def _check_bedrock_geo(surface: Surface, geo: str) -> Verdict:
 
 
 def _check_anthropic_geo(surface: Surface, geo: str) -> Verdict:
+    if geo == "eu":
+        # inference_geo accepts only "us" and "global" on the Anthropic API.
+        return Verdict(False, "the Anthropic API has no EU inference_geo")
     if surface.inference_geo == geo:
         return Verdict(True, f"inference_geo is {geo}")
     if surface.inference_geo is None:
