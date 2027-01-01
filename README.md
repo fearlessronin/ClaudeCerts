@@ -21,18 +21,34 @@ Study workspace with exercises, notes, and project conventions.
 </details>
 
 <details>
+<summary><strong>Claude Certified Architect – Professional</strong> (in progress)</summary>
+
+Study workspace with labs, notes, and project conventions. Labs live in `ccarp/`.
+
+- [Project conventions](ccarp/CLAUDE.md)
+- [Study notes (Tried / Broke / Exam rule)](ccarp/NOTES.md)
+- [Lab map and status](ccarp/README.md)
+- Labs:
+  - [1.1: Surface and runtime](ccarp/labs/lab1_1_surface/README.md) (live results in; ADR drafted)
+    - [Results summary](ccarp/labs/lab1_1_surface/fixtures/summary.md)
+    - [Feature matrix](ccarp/labs/lab1_1_surface/fixtures/feature_matrix.csv)
+    - [ADR 001: surface and runtime decision (draft)](ccarp/docs/adr-001-surface.md)
+    - Traces: [healthy](ccarp/labs/lab1_1_surface/fixtures/healthy/run.jsonl), [global profile fault](ccarp/labs/lab1_1_surface/fixtures/fault-global_profile/run.jsonl), [web search fault](ccarp/labs/lab1_1_surface/fixtures/fault-feature_on_bedrock/run.jsonl)
+  - 2.1: Tokens (not started)
+  - 3.1: Reliability (not started)
+  - 3.2: Retrieval (not started)
+  - 4.1: Evals (not started)
+  - 4.2: Root cause (not started)
+  - 5.1: Guardrails (not started)
+  - 6.1: Handoff (not started)
+  - 7.1: Packaging (not started)
+- Tools built for the labs: [surface_check](ccarp/apps/surface_check/README.md), [contract_desk](ccarp/apps/contract_desk/README.md)
+
+</details>
+
+<details>
 <summary><strong>Other certs</strong> (add new certs here)</summary>
 
-- **[Claude Certified Architect – Professional](ccarp/README.md)** (in progress)
-  - [Professional labs and lab map](ccarp/README.md)
-  - [Professional project conventions](ccarp/CLAUDE.md)
-  - [Professional study notes (Tried / Broke / Exam rule)](ccarp/NOTES.md)
-  - [Lab 1.1 instructions](ccarp/labs/lab1_1_surface/README.md)
-  - [ADR 001: surface and runtime decision (draft)](ccarp/docs/adr-001-surface.md)
-  - [Lab 1.1 results (live Bedrock and Anthropic API)](ccarp/labs/lab1_1_surface/fixtures/summary.md)
-  - [Lab 1.1 feature matrix](ccarp/labs/lab1_1_surface/fixtures/feature_matrix.csv)
-  - Lab 1.1 traces: [healthy](ccarp/labs/lab1_1_surface/fixtures/healthy/run.jsonl), [global profile fault](ccarp/labs/lab1_1_surface/fixtures/fault-global_profile/run.jsonl), [web search fault](ccarp/labs/lab1_1_surface/fixtures/fault-feature_on_bedrock/run.jsonl)
-
-When you start another cert, add it here the same way: a name, a link to its folder or notes, and its status.
+No other certs yet. When you start one, copy a section above, rename it, and link its folder or notes.
 
 </details>
