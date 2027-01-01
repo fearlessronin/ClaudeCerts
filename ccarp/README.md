@@ -22,6 +22,8 @@ Each lab is an exam domain turned into a small tool and a runnable exercise. Lab
 
 Lab 1.1 (surface and runtime), live on 31 Dec 2026:
 
+- [Lab 1.1 instructions and Done-when checklist](labs/lab1_1_surface/README.md)
+- [ADR 001: surface and runtime decision (draft for review)](docs/adr-001-surface.md)
 - [Summary of the runs and what each result shows](labs/lab1_1_surface/fixtures/summary.md)
 - [Feature matrix: Bedrock and Anthropic API, feature by feature](labs/lab1_1_surface/fixtures/feature_matrix.csv)
 - Traces: [healthy](labs/lab1_1_surface/fixtures/healthy/run.jsonl), [global profile fault](labs/lab1_1_surface/fixtures/fault-global_profile/run.jsonl), [web search fault](labs/lab1_1_surface/fixtures/fault-feature_on_bedrock/run.jsonl)

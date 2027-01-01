@@ -27,7 +27,11 @@ Study workspace with exercises, notes, and project conventions.
   - [Professional labs and lab map](ccarp/README.md)
   - [Professional project conventions](ccarp/CLAUDE.md)
   - [Professional study notes (Tried / Broke / Exam rule)](ccarp/NOTES.md)
+  - [Lab 1.1 instructions](ccarp/labs/lab1_1_surface/README.md)
+  - [ADR 001: surface and runtime decision (draft)](ccarp/docs/adr-001-surface.md)
   - [Lab 1.1 results (live Bedrock and Anthropic API)](ccarp/labs/lab1_1_surface/fixtures/summary.md)
+  - [Lab 1.1 feature matrix](ccarp/labs/lab1_1_surface/fixtures/feature_matrix.csv)
+  - Lab 1.1 traces: [healthy](ccarp/labs/lab1_1_surface/fixtures/healthy/run.jsonl), [global profile fault](ccarp/labs/lab1_1_surface/fixtures/fault-global_profile/run.jsonl), [web search fault](ccarp/labs/lab1_1_surface/fixtures/fault-feature_on_bedrock/run.jsonl)
 
 When you start another cert, add it here the same way: a name, a link to its folder or notes, and its status.
 
