@@ -21,32 +21,37 @@ def check_residency(surface: Surface, policy: Policy) -> Verdict:
     if policy.name == "none":
         return Verdict(True, "no residency policy")
     if policy.name == "us-only":
-        return _check_us_only(surface)
+        return _check_geo(surface, geo="us")
+    if policy.name == "eu-only":
+        return _check_geo(surface, geo="eu")
     return Verdict(False, f"unknown policy {policy.name!r}")
 
 
-def _check_us_only(surface: Surface) -> Verdict:
+def _check_geo(surface: Surface, geo: str) -> Verdict:
+    """Check a surface routes only within one geography: "us" or "eu"."""
     if surface.provider == "bedrock":
-        return _check_bedrock_us(surface)
+        return _check_bedrock_geo(surface, geo)
     if surface.provider == "anthropic":
-        return _check_anthropic_us(surface)
+        return _check_anthropic_geo(surface, geo)
     return Verdict(False, f"unknown provider {surface.provider!r}")
 
 
-def _check_bedrock_us(surface: Surface) -> Verdict:
+def _check_bedrock_geo(surface: Surface, geo: str) -> Verdict:
     region = surface.region or ""
-    if not region.startswith("us-"):
-        return Verdict(False, f"region {region} is outside the US")
+    if not region.startswith(f"{geo}-"):
+        return Verdict(False, f"region {region} is outside the {geo.upper()}")
     if surface.model_id.startswith("global."):
-        return Verdict(False, "global. profile can route requests outside the US")
-    if surface.model_id.startswith("us."):
-        return Verdict(True, "us. profile routes only to US regions")
-    return Verdict(False, "model ID has no us. profile prefix; routing is not pinned to the US")
+        return Verdict(False, "global. profile can route requests outside the " + geo.upper())
+    if surface.model_id.startswith(f"{geo}."):
+        return Verdict(True, f"{geo}. profile routes only to {geo.upper()} regions")
+    return Verdict(False, f"model ID has no {geo}. profile prefix; routing is not pinned to the {geo.upper()}")
 
 
-def _check_anthropic_us(surface: Surface) -> Verdict:
-    if surface.inference_geo == "us":
-        return Verdict(True, "inference_geo is us")
+def _check_anthropic_geo(surface: Surface, geo: str) -> Verdict:
+    if surface.inference_geo == geo:
+        return Verdict(True, f"inference_geo is {geo}")
     if surface.inference_geo is None:
         return Verdict(False, "inference_geo not set; the default routing is global")
-    return Verdict(False, f"inference_geo is {surface.inference_geo}, not us")
+    return Verdict(False, f"inference_geo is {surface.inference_geo}, not {geo}")
+
+

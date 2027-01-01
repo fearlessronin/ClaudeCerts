@@ -55,3 +55,29 @@ def test_anthropic_unset_inference_geo_is_a_violation() -> None:
 
 def test_anthropic_non_us_inference_geo_is_a_violation() -> None:
     assert not check_residency(anthropic("eu"), US_ONLY).ok
+
+
+EU_ONLY = Policy(name="eu-only")
+
+
+def test_eu_profile_in_eu_region_passes_under_eu_only() -> None:
+    verdict = check_residency(bedrock("eu.anthropic.x", region="eu-west-1"), EU_ONLY)
+    assert verdict.ok
+
+
+def test_us_profile_is_a_violation_under_eu_only() -> None:
+    verdict = check_residency(bedrock("us.anthropic.x", region="us-east-2"), EU_ONLY)
+    assert not verdict.ok
+    assert "outside the EU" in verdict.reason
+
+
+def test_global_profile_is_a_violation_under_eu_only() -> None:
+    assert not check_residency(bedrock("global.anthropic.x", region="eu-west-1"), EU_ONLY).ok
+
+
+def test_anthropic_inference_geo_eu_passes_under_eu_only() -> None:
+    assert check_residency(anthropic("eu"), EU_ONLY).ok
+
+
+def test_anthropic_inference_geo_us_is_a_violation_under_eu_only() -> None:
+    assert not check_residency(anthropic("us"), EU_ONLY).ok

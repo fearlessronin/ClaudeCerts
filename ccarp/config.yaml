@@ -23,7 +23,9 @@ surfaces:
     region: null
     model_id: claude-haiku-5-5
     inference_geo: us                    # needs a 4.6 or later model
-    price: null                          # not set yet; live runs skip this surface until it is
+    # Price from third-party sites citing Anthropic's pricing (not checked on the official page).
+    # Base rate for prompts up to 100K tokens; above 100K it is $0.50 in / $2.50 out. Verify before a live run.
+    price: {input: 0.10, output: 0.50}
 
 # Agent runtimes. "messages_loop" is a hand-written Messages API loop.
 # "agent_sdk" is the Claude Agent SDK, which runs the loop for you.
@@ -32,16 +34,18 @@ runtimes: [messages_loop, agent_sdk]
 # Residency policies. The guard logs PASS or VIOLATION against these. It never blocks.
 policies:
   us-only: {}
+  eu-only: {}
   none: {}
 
-# Feature support by provider, from docs at the time of writing. After a live probe,
-# update these by hand from labs/lab1_1_surface/fixtures/feature_matrix.csv. Nothing overwrites them.
+# Feature support by provider, copied from the live probe in
+# labs/lab1_1_surface/fixtures/feature_matrix.csv (run 31 Dec 2026). Statuses: supported, error,
+# not_observed, not_tested. Update these by hand after a new probe. Nothing overwrites them.
 features:
   tool_use: {bedrock: supported, anthropic: supported}
   prompt_caching: {bedrock: supported, anthropic: supported}
-  structured_output: {bedrock: unverified, anthropic: unverified}
+  structured_output: {bedrock: not_tested, anthropic: not_tested}
   extended_thinking: {bedrock: supported, anthropic: supported}
-  batches: {bedrock: unverified, anthropic: supported}
-  files: {bedrock: unsupported, anthropic: supported}
-  web_search: {bedrock: unsupported, anthropic: supported}
-  citations: {bedrock: unverified, anthropic: supported}
+  batches: {bedrock: error, anthropic: supported}
+  files: {bedrock: not_tested, anthropic: supported}
+  web_search: {bedrock: error, anthropic: not_observed}
+  citations: {bedrock: supported, anthropic: supported}

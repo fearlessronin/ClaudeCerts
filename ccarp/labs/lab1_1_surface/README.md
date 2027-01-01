@@ -17,7 +17,7 @@ Exam domain 1 (Solution Design and Architecture). The exam asks where Claude sho
 5. **Inject the global-profile fault** (`--fault global_profile`). The `us.` profile on Bedrock becomes `global.`. The guard should log VIOLATION. The call still goes through, because the guard only logs.
 6. **Inject the web-search fault** (`--live --fault feature_on_bedrock`). One web search call on Bedrock, with the error recorded.
 7. **Copy the evidence** into `fixtures/` (see below). Write the comparison in `fixtures/summary.md`.
-8. **Fill in the ADR.** `ccarp/docs/adr-001-surface.md` is an empty template. Write it yourself.
+8. **Decide from the evidence.** `ccarp/docs/adr-001-surface.md` records the decision drawn from these runs. Read it against `fixtures/summary.md` and change anything you disagree with.
 
 ## Commands
 
@@ -30,7 +30,7 @@ python -m ccarp.labs.lab1_1_surface.run --live --fault feature_on_bedrock
 python -m pytest -q ccarp/labs/lab1_1_surface
 ```
 
-`--budget-usd` (default $0.50) stops a run when estimated spend passes it. `anthropic_us` is skipped while its price is null in `config.yaml`.
+`--budget-usd` (default $0.50) stops a run when estimated spend passes it. `anthropic_us` (Haiku 5.5) runs with the price in `config.yaml`, which comes from third-party sources and should be checked against Anthropic's pricing page first.
 
 ## Credentials
 
@@ -58,4 +58,4 @@ Before committing fixtures, check that they hold no keys, account IDs or ARNs. P
 - [ ] `fixtures/` holds the healthy run, one run per fault, and `summary.md`. No keys, account IDs or ARNs.
 - [ ] `config.yaml` feature table updated by hand from the matrix.
 
-Left for me: adding an eu-only residency policy, and writing `docs/adr-001-surface.md`.
+The eu-only policy is in `config.yaml` and `core/residency.py`, with offline tests. No surface in this lab passes it yet.

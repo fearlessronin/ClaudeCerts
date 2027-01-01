@@ -18,7 +18,12 @@ def test_bedrock_surface_reads_region_and_profile_prefix() -> None:
 
 
 def test_surface_with_null_price_has_no_price() -> None:
-    assert load_surface(load_config(), "anthropic_us").price is None
+    config = {
+        "surfaces": {
+            "unpriced": {"provider": "anthropic", "model_id": "x", "inference_geo": "us", "price": None}
+        }
+    }
+    assert load_surface(config, "unpriced").price is None
 
 
 def test_surface_with_price_reads_input_and_output() -> None:
@@ -34,7 +39,7 @@ def test_unknown_surface_names_the_configured_ones() -> None:
 
 def test_unknown_policy_is_rejected() -> None:
     with pytest.raises(KeyError, match="us-only"):
-        load_policy(load_config(), "eu-only")
+        load_policy(load_config(), "apac-only")
 
 
 def test_aws_profile_comes_from_environment(monkeypatch: pytest.MonkeyPatch) -> None:

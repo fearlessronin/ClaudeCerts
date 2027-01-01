@@ -1,6 +1,6 @@
 # ADR 001: Deployment surface and agent runtime for the contract assistant
 
-Status: draft, written by Claude from the Lab 1.1 results, for the owner to review and change. Evidence: [lab 1.1 summary](../labs/lab1_1_surface/fixtures/summary.md) and [feature matrix](../labs/lab1_1_surface/fixtures/feature_matrix.csv).
+Status: accepted for the Lab 1.1 scenario (31 Dec 2026). Drafted by Claude from the Lab 1.1 results and revised on the owner's instruction. Evidence: [lab 1.1 summary](../labs/lab1_1_surface/fixtures/summary.md) and [feature matrix](../labs/lab1_1_surface/fixtures/feature_matrix.csv).
 
 ## Context
 
@@ -8,7 +8,7 @@ A contract-analysis assistant reads customer contracts and extracts four fields:
 
 ## Decision drivers
 
-1. **Residency (hard constraint).** Every model call must route only within the US. A `us.` Bedrock profile passes. A `global.` profile fails. The Anthropic API passes only with `inference_geo` set to `us`, and Haiku 4.5 did not take it in this lab.
+1. **Residency (hard constraint).** Every model call must route only within the US. A `us.` Bedrock profile passes. A `global.` profile fails. The Anthropic API passes only with `inference_geo` set to `us`. That setting was not tested on Haiku 4.5 in this lab, so the API route is unproven for this model.
 2. **Feature availability.** The features the product needs must work on the chosen surface. In the lab, tool use, prompt caching, extended thinking and citations worked on both Bedrock and the Anthropic API. Web search and batches did not work on Bedrock.
 3. **Cost per contract.** Measured per contract in the lab: about $0.004 with the hand-written loop and about $0.014 with the Agent SDK, on the same task.
 4. **Control over the agent loop and tools.** The team wants to own the tool permissions and the loop's limits.
@@ -32,7 +32,7 @@ A contract-analysis assistant reads customer contracts and extracts four fields:
 
 **D. Anthropic API with `inference_geo: us`.**
 - Gives: US routing on the API, with the same features as C.
-- Costs: the lab could not test it on Haiku 4.5. Our notes say the option needs a 4.6 or later model, and that is unverified. It also has no Bedrock-style account boundary, so the data-residency evidence sits with Anthropic's contract.
+- Costs: the lab did not test it on Haiku 4.5. The config notes say the option needs a 4.6 or later model, which is unverified. It also has no Bedrock-style account boundary, so the data-residency evidence sits with Anthropic's contract.
 - Constraint failed: not tested.
 
 ## Decision
@@ -44,7 +44,7 @@ A contract-analysis assistant reads customer contracts and extracts four fields:
 - Feature lag: web search and batches are not available on Bedrock. If the product needs them, it must use a different surface or a different design.
 - Ownership: the team owns the agent loop, retries, and session state. That is more code to maintain.
 - Account setup: Bedrock needed an account-level use-case approval before the first call. A new account or region can face the same gate.
-- Haiku 4.5 is the model tested. Haiku 5.5 is not yet priced or run in this lab.
+- Haiku 4.5 is the model tested. Haiku 5.5 (`anthropic_us`) is priced in `config.yaml` from third-party figures, but it has not been run, so its residency PASS and its cost are unproven.
 
 ## Residual risk
 
