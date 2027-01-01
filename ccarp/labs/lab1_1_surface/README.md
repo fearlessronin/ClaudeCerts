@@ -34,8 +34,10 @@ python -m pytest -q ccarp/labs/lab1_1_surface
 
 ## Credentials
 
+Setup steps are in [PREREQUISITES.md](../../PREREQUISITES.md). In short:
+
 - `ANTHROPIC_API_KEY`: in `.env`, which is gitignored. Needed for `anthropic_api` and `anthropic_us`.
-- Bedrock: an AWS profile, named by `AWS_PROFILE` (default `default`), with access to Bedrock in us-east-2. Keys stay in your AWS profile. Nothing is written to this repo.
+- Bedrock: an AWS profile, named by `AWS_PROFILE` (default `default`), with Bedrock access in us-east-2 and the Anthropic use-case form approved. Keys stay in your AWS profile. Nothing is written to this repo.
 
 ## Evidence (committed)
 
