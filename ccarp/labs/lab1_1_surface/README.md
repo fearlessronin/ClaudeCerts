@@ -2,6 +2,26 @@
 
 Exam domain 1 (Solution Design and Architecture). The exam asks where Claude should run (the surface) and who runs the agent loop (the runtime), under limits such as data residency. This lab runs one contract agent on two surfaces and two runtimes, breaks a residency rule on purpose, and records what each choice gives and costs.
 
+## The exam (CCAR-P, guide v1.1)
+
+- **Goal:** show that you can design, build and run production Claude solutions as an architect. That covers model and surface choice, prompts and context, integration, evaluation, governance, stakeholder communication, and developer tooling.
+- **Format:** 70 scenario-based multiple-choice items (60 scored), 120 minutes, pass at a scaled score of 720 out of 1,000.
+- **Domains and weights:** 1 Solution Design and Architecture 18% · 2 Models, Prompting and Context 13% · 3 Integration 21% · 4 Evaluation, Testing and Optimization 17% · 5 Governance, Safety and Risk 16% · 6 Stakeholder Communication and Lifecycle 7% · 7 Developer Productivity and Operations 8%.
+- **Prerequisite:** none required. The Foundations certification is recommended and its scope is assumed knowledge.
+
+## What this exercise tests
+
+This lab covers Domain 1 (18%), one objective: **Deployment Surface and Agent Runtime Selection**. The exam expects you to pick:
+
+- a **deployment surface** (Anthropic API, Amazon Bedrock, Google Vertex AI, Microsoft Foundry), and
+- an **agent runtime** (a hand-written Messages API loop, a self-hosted Agent SDK, headless Claude Code, or Claude Managed Agents),
+
+under data residency, compliance, model availability and operational ownership. Then you justify the trade-offs on latency, feature availability, hosting, session state, sandboxing and data custody.
+
+The sample exam item for this domain (guide section 7, Sample 1) makes the point: a residency obligation is a hard constraint. Zero-data-retention controls how long data is kept, not where it is processed, so it does not satisfy residency. Feature lag and ownership of the runtime and its session state are the trade-offs to accept.
+
+In the lab you will see this directly: the same contract agent runs on Bedrock and on the Anthropic API, the residency guard checks each surface, and the feature probe shows which features each surface supports.
+
 ## Steps
 
 1. **Check the config.** Confirm the three surfaces and their IDs in `ccarp/config.yaml`: `bedrock_us` (Haiku 4.5, `us.` profile, us-east-2), `anthropic_api` (Haiku 4.5), and `anthropic_us` (Haiku 5.5 with `inference_geo: us`). Check them against current docs.
