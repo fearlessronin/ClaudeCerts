@@ -1,7 +1,7 @@
 feature,surface,status,detail
 tool_use,bedrock_us,supported,tool_use block returned
 prompt_caching,bedrock_us,supported,second call read 7200 cached tokens
-structured_output,bedrock_us,not_tested,not run: AWS session expired (LoginRefreshRequired); rerun after aws login
+structured_output,bedrock_us,supported,"{""ok"":true}"
 extended_thinking,bedrock_us,supported,thinking block returned
 batches,bedrock_us,error,AnthropicError: The Batch API is not supported in Bedrock yet
 files,bedrock_us,not_tested,client has no beta.files resource

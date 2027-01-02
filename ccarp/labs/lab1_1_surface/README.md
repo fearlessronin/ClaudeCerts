@@ -54,7 +54,7 @@ Before committing fixtures, check that they hold no keys, account IDs or ARNs. P
 - [x] Offline tests pass: `python -m pytest -q ccarp`.
 - [x] The offline plan shows PASS for `bedrock_us` and `anthropic_us`, and VIOLATION for `anthropic_api`, under `us-only`.
 - [x] `--fault global_profile` logs a VIOLATION for `bedrock_us` in its trace.
-- [x] A live run completes on `bedrock_us` and `anthropic_api` for both runtimes, or the error is recorded with its cause. (Bedrock structured output was blocked by an expired AWS login; see `fixtures/summary.md`.)
+- [x] A live run completes on `bedrock_us` and `anthropic_api` for both runtimes, or the error is recorded with its cause. (Bedrock structured output was first blocked by an expired AWS login, then rerun and supported; see `fixtures/summary.md`.)
 - [x] `fixtures/feature_matrix.csv` has a row for every feature on every live surface, with `supported`, `error`, `not_observed` or `not_tested`.
 - [x] `fixtures/` holds the healthy run, one run per fault, and `summary.md`. No keys, account IDs or ARNs.
 - [x] `config.yaml` feature table updated by hand from the matrix.

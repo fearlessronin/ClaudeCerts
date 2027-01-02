@@ -47,7 +47,7 @@ Nulls are correct: contract 2 has no termination or liability terms, and contrac
 |---------|---------------|------------|
 | tool_use | supported | supported |
 | prompt_caching | supported (second call read 7,200 cached tokens) | supported (second call read 7,200 cached tokens) |
-| structured_output (re-probed 1 Jan 2027 with `output_config.format`) | supported: returned `{"ok":true}` | not_tested: the run was blocked by an expired AWS login (`LoginRefreshRequired`). Rerun after `aws login`. |
+| structured_output (re-probed 1 Jan 2027 with `output_config.format`) | supported: returned `{"ok":true}` | supported: returned `{"ok":true}` (rerun after a fresh `aws login` on the default profile) |
 | extended_thinking | supported | supported |
 | batches | supported (list call only; no batch created) | error: "The Batch API is not supported in Bedrock yet" |
 | files | supported (list call only; no file uploaded) | not_tested (no `beta.files` on the Bedrock client) |
@@ -57,7 +57,7 @@ Nulls are correct: contract 2 has no termination or liability terms, and contrac
 Notes:
 - The Bedrock web-search error is the observed result for this SDK on Bedrock. Bedrock's list of accepted tool types doesn't include this tool, which matches the docs' claim that web search is unsupported there.
 - `web_search` on Anthropic is `not_observed`, not supported. This probe asked a question the model could answer directly, so the result is inconclusive.
-- `structured_output` on the Anthropic API is supported (one probe call, 1 Jan 2027). On Bedrock it is still `not_tested`, because that run was blocked by an expired AWS login. The earlier check looked for a parameter the installed SDK does not use, so its `not_tested` result was a bug in the probe, not evidence about the feature.
+- `structured_output` is supported on both the Anthropic API and Bedrock (one probe call each, 1 Jan 2027). The earlier `not_tested` result came from a probe that looked for a parameter the installed SDK does not use. It was a bug in the probe, not evidence about the feature.
 
 ## Spend
 

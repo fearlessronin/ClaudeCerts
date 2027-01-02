@@ -69,7 +69,7 @@ policies:
 features:
   tool_use: {bedrock: supported, anthropic: supported}
   prompt_caching: {bedrock: supported, anthropic: supported}
-  structured_output: {bedrock: not_tested, anthropic: supported}
+  structured_output: {bedrock: supported, anthropic: supported}
   extended_thinking: {bedrock: supported, anthropic: supported}
   batches: {bedrock: error, anthropic: supported}
   files: {bedrock: not_tested, anthropic: supported}
