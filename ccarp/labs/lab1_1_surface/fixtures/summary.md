@@ -2,7 +2,7 @@
 
 Live runs from `ccarp/labs/lab1_1_surface/run.py` on 31 Dec 2026. Each fixture is one run's JSONL trace: four samples on each of the two runtimes, on each surface that ran.
 
-- `healthy/run.jsonl`: no fault. Desk on every surface and runtime. 16 runs, 0 errors.
+- `healthy/run.jsonl`: no fault. Desk on `bedrock_us` and `anthropic_api`, both runtimes (`anthropic_us` is not included). 16 runs, 0 errors.
 - `fault-global_profile/run.jsonl`: `bedrock_us` model ID swapped to the `global.` profile. 16 runs, 0 errors.
 - `fault-feature_on_bedrock/run.jsonl`: one web-search request on `bedrock_us`. The request's result is in the probe event and in `feature_matrix.csv`.
 - `feature_matrix.csv`: the feature probe, run with `--live --probe` on Bedrock and the Anthropic API.
@@ -63,13 +63,13 @@ Notes:
 
 Estimated from the lab's own cost log, across all live runs so far: about $1.1 in total. The four runs in this round cost $0.21 (probe run), $0.15 (healthy), $0.18 (global-profile fault) and $0.15 (web-search fault). Each run stayed under the $0.50 budget.
 
-Runs on 1 Jan 2027: the structured-output probe on Bedrock and the Anthropic API cost $0.0002 (the Bedrock call was blocked, so only the API call billed). The Haiku 5.5 contract run cost $0.0005. The cost figures now include cache tokens and the 1.1x US multiplier where it applies.
+Runs on 1 Jan 2027: the Bedrock structured-output rerun cost $0.0002. The earlier Bedrock attempts were blocked by the expired login and billed nothing. The Haiku 5.5 contract run cost $0.0005. The cost figures now include cache tokens and the 1.1x US multiplier where it applies.
 
 ## Known limits
 
 - One set of four contracts. Results on other contracts may differ.
 - `anthropic_us` (Haiku 5.5) has one live run on contract 1 only, and no healthy-run fixture. Its price is a published figure (checked 1 Jan 2027), with the 1.1x US multiplier applied. Prompts over 100K tokens cost more, and the config does not model that tier.
-- `surface_check` reports `anthropic_us` as satisfying `us-only`. That verdict uses documented feature support, not observed results.
+- `check_residency` (in `core/residency.py`) reports `anthropic_us` as satisfying `us-only`. That verdict uses documented feature support, not observed results.
 - Bedrock cache prices are the Anthropic API figures. The Bedrock price page did not load, so the Bedrock price and any regional premium are unverified. No Bedrock premium is applied.
 - The token counts and cache costs in these fixtures were not recorded by the trace until 1 Jan 2027. Earlier traces have no token counts, and the old cost estimates ignored cache tokens.
 - The Agent SDK prints "claude.ai connectors are disabled because ANTHROPIC_API_KEY ... takes precedence". That comes from the Claude Code process the SDK starts. It does not affect the results.
