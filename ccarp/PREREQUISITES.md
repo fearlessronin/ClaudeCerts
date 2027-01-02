@@ -59,7 +59,7 @@ Bedrock runs Claude through your AWS account. Keys stay in your AWS profile, not
    AWS_REGION=us-east-2
    ```
 
-6. **Check the model is reachable.** Haiku 4.5 is available through the US inference profile `us.anthropic.claude-haiku-4-5-20251001-v1:0`. Haiku 4.5 was present in us-east-1, us-east-2 and us-west-2 when checked. On this account, Haiku 5.5 and Opus 5.5 return 403 on Bedrock, so use Haiku 4.5 only.
+6. **Check the model is reachable.** Haiku 4.5 is available through the US inference profile `us.anthropic.claude-haiku-4-5-20251001-v1:0`. Haiku 4.5 was present in us-east-1, us-east-2 and us-west-2 when checked. On this account, Haiku 5.5 and Opus 5.5 return 403 on Bedrock, so use Haiku 4.5 only on Bedrock. The Anthropic API is a separate surface: Haiku 5.5 runs there (see Lab 1.1 and Lab 2.1).
 
 ## 4. Known issues
 

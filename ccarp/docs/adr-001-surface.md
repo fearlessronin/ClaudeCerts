@@ -32,7 +32,7 @@ A contract-analysis assistant reads customer contracts and extracts four fields:
 
 **D. Anthropic API with `inference_geo: us`.**
 - Gives: US routing on the API, with the same features as C.
-- Costs: the lab did not test it on Haiku 4.5. The config notes say the option needs a 4.6 or later model, which is unverified. It also has no Bedrock-style account boundary, so the data-residency evidence sits with Anthropic's contract.
+- Costs: the docs say `inference_geo` needs Claude 4.6 or later, and earlier models return a 400 error. The lab ran it once on Haiku 5.5 (contract 1, 1 Jan 2027), and Haiku 4.5 was not tested with it. US-only routing costs 1.1x on every price. It also has no Bedrock-style account boundary, so the data-residency evidence sits with Anthropic's contract.
 - Constraint failed: not tested.
 
 ## Decision
@@ -44,12 +44,12 @@ A contract-analysis assistant reads customer contracts and extracts four fields:
 - Feature lag: web search and batches are not available on Bedrock. If the product needs them, it must use a different surface or a different design.
 - Ownership: the team owns the agent loop, retries, and session state. That is more code to maintain.
 - Account setup: Bedrock needed an account-level use-case approval before the first call. A new account or region can face the same gate.
-- Haiku 4.5 is the model tested. Haiku 5.5 (`anthropic_us`) is priced in `config.yaml` from third-party figures, but it has not been run, so its residency PASS and its cost are unproven.
+- Haiku 4.5 is the model tested across the full contract set. Haiku 5.5 (`anthropic_us`) is priced from the pricing page (checked 1 Jan 2027) and ran once on contract 1. Its residency PASS and its cost are not yet tested across the contract set.
 
 ## Residual risk
 
 - **Routing change.** The `us.` profile routes within US regions, and AWS can change which regions a profile covers. The residency guard in the lab checks the model ID, not AWS's current routing table. Someone should review the profile's routing when AWS changes it.
 - **Model-ID drift.** A `global.` ID could be used by mistake. The guard logs a VIOLATION but does not block, so the current design relies on people reading the logs. A blocking check should be added before production.
 - **Small test set.** The result rests on four synthetic contracts. Real contracts may fail in ways these do not show.
-- **Cost estimates.** The per-contract costs come from the lab's own estimates, which use prices typed into `config.yaml`. They should be checked against the invoice.
+- **Cost estimates.** The per-contract costs come from the lab's own estimates. The Anthropic API prices in `config.yaml` were checked against the pricing page on 1 Jan 2027. The Bedrock prices and any regional premium are still unverified, and all costs should be checked against the invoice.
 - **Owner:** the team that runs this service, to review the guard logs and the routing notes each quarter.

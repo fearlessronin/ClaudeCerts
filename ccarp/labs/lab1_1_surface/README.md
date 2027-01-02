@@ -31,7 +31,7 @@ python -m ccarp.labs.lab1_1_surface.run --live --probe --feature structured_outp
 python -m pytest -q ccarp/labs/lab1_1_surface
 ```
 
-`--budget-usd` (default $0.50) stops a run when estimated spend passes it. `anthropic_us` (Haiku 5.5) runs with the price in `config.yaml`, which comes from third-party sources and should be checked against Anthropic's pricing page first.
+`--budget-usd` (default $0.50) stops a run when estimated spend passes it. `anthropic_us` (Haiku 5.5) runs with the price in `config.yaml`, checked against Anthropic's pricing page on 1 Jan 2027. The 1.1x US multiplier is applied.
 
 ## Credentials
 
@@ -51,12 +51,12 @@ Before committing fixtures, check that they hold no keys, account IDs or ARNs. P
 
 ## Done when
 
-- [ ] Offline tests pass: `python -m pytest -q ccarp`.
-- [ ] The offline plan shows PASS for `bedrock_us` and `anthropic_us`, and VIOLATION for `anthropic_api`, under `us-only`.
-- [ ] `--fault global_profile` logs a VIOLATION for `bedrock_us` in its trace.
-- [ ] A live run completes on `bedrock_us` and `anthropic_api` for both runtimes, or the error is recorded with its cause.
-- [ ] `fixtures/feature_matrix.csv` has a row for every feature on every live surface, with `supported`, `error`, `not_observed` or `not_tested`.
-- [ ] `fixtures/` holds the healthy run, one run per fault, and `summary.md`. No keys, account IDs or ARNs.
-- [ ] `config.yaml` feature table updated by hand from the matrix.
+- [x] Offline tests pass: `python -m pytest -q ccarp`.
+- [x] The offline plan shows PASS for `bedrock_us` and `anthropic_us`, and VIOLATION for `anthropic_api`, under `us-only`.
+- [x] `--fault global_profile` logs a VIOLATION for `bedrock_us` in its trace.
+- [x] A live run completes on `bedrock_us` and `anthropic_api` for both runtimes, or the error is recorded with its cause. (Bedrock structured output was blocked by an expired AWS login; see `fixtures/summary.md`.)
+- [x] `fixtures/feature_matrix.csv` has a row for every feature on every live surface, with `supported`, `error`, `not_observed` or `not_tested`.
+- [x] `fixtures/` holds the healthy run, one run per fault, and `summary.md`. No keys, account IDs or ARNs.
+- [x] `config.yaml` feature table updated by hand from the matrix.
 
 The eu-only policy is in `config.yaml` and `core/residency.py`, with offline tests. No surface in this lab passes it yet.
